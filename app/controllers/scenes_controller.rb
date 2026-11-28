@@ -47,6 +47,7 @@ class ScenesController < ApplicationController
     @selected_clue_id = params.fetch("clue", nil).to_i
 
     @clue_panel = clue_panel_for(@my_seat)
+    @messages = Message.recent_for(@the_campaign)
 
     render({ :template => "scene_templates/show" })
   end

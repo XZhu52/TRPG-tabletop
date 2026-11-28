@@ -15,6 +15,7 @@ class CampaignsController < ApplicationController
     @seats = @the_campaign.members.includes(:user).order({ :role => :desc, :created_at => :asc })
     @scenes = @the_campaign.scenes.order({ :created_at => :asc })
     @clue_panel = clue_panel_for(@my_seat)
+    @messages = Message.recent_for(@the_campaign)
 
     render({ :template => "campaign_templates/show" })
   end

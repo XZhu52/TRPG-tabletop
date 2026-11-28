@@ -27,6 +27,7 @@ class MembersController < ApplicationController
 
     if the_member.valid?
       the_member.save
+      Message.post_system(the_campaign, "#{the_member.character_name} joined the table.")
       broadcast_table_change(the_campaign)
       redirect_to("/campaigns/#{the_campaign.id}", { :notice => "Welcome to #{the_campaign.title}, #{the_member.character_name}." })
     else
@@ -68,6 +69,7 @@ class MembersController < ApplicationController
     end
 
     the_member.destroy
+    Message.post_system(the_campaign, "#{the_member.character_name} left the table.")
     broadcast_table_change(the_campaign)
 
     if the_member.user_id == @current_user.id
