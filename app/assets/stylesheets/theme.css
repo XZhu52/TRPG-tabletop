@@ -334,3 +334,80 @@ th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; colo
 
 .breadcrumb { font-size: 0.85rem; color: var(--faint); margin-bottom: 0.75rem; }
 .breadcrumb a { color: var(--muted); }
+
+/* ---------------------------------------------------------------- Scene map */
+
+.scene-tabs { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.scene-tabs a {
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.scene-tabs a:hover { text-decoration: none; color: var(--text); border-color: var(--border-strong); }
+.scene-tabs a.active { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+.scene-tabs a .here { color: var(--success); font-size: 0.7rem; }
+.scene-tabs a.active .here { color: var(--accent-ink); }
+
+.map-card { padding: 0.75rem; }
+.map {
+  position: relative;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  user-select: none;
+}
+.map.editable { cursor: crosshair; }
+.map img { display: block; width: 100%; height: auto; }
+.map-placeholder {
+  aspect-ratio: 3 / 2;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  text-align: center;
+  color: var(--faint);
+  background:
+    linear-gradient(rgba(214,165,72,0.06) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, rgba(214,165,72,0.06) 1px, transparent 1px) 0 0 / 40px 40px,
+    var(--bg);
+}
+.map-hint { margin: 0.6rem 0.25rem 0.1rem; }
+
+.pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--accent-ink);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+  font-size: 0.8rem;
+  box-shadow: 0 0 0 3px rgba(214,165,72,0.25), 0 4px 12px rgba(0,0,0,0.55);
+  cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.pin:hover { background: var(--accent-strong); transform: translate(-50%, -50%) scale(1.12); }
+.pin.selected { background: var(--accent-strong); box-shadow: 0 0 0 4px rgba(240,195,106,0.55), 0 0 24px rgba(240,195,106,0.7); transform: translate(-50%, -50%) scale(1.15); }
+.pin.concealed { background: rgba(18,16,14,0.85); color: var(--muted); border: 2px dashed var(--muted); box-shadow: 0 4px 12px rgba(0,0,0,0.55); }
+.pin.concealed.selected { color: var(--accent-strong); border-color: var(--accent-strong); }
+.pin.ghost { background: transparent; color: var(--accent-strong); border: 2px dashed var(--accent-strong); pointer-events: none; display: grid; place-items: center; }
+.pin.ghost[hidden] { display: none; }
+
+.selected-clue h2 { margin-top: 0.2rem; }
+.clue-image { display: block; width: 100%; border-radius: var(--radius-sm); border: 1px solid var(--border); margin: 0.5rem 0 0.9rem; }
+.handout {
+  font-family: var(--serif);
+  font-size: 1.02rem;
+  line-height: 1.6;
+  color: #efe4cf;
+  white-space: pre-line;
+}
+
+.clue-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex: none; box-shadow: 0 0 8px rgba(214,165,72,0.6); }
+.clue-dot.concealed { background: transparent; border: 1px dashed var(--muted); box-shadow: none; }
+.clue-card h3 { margin-top: 0.15rem; }

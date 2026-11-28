@@ -27,10 +27,14 @@
     <div class="card">
       <header class="row">
         <h2 style="margin:0">Scenes</h2>
+        <span class="spacer"></span>
+        <% if @the_campaign.current_scene.present? %>
+          <a class="btn btn-sm" href="/scenes/<%= @the_campaign.current_scene_id %>">Go to the table →</a>
+        <% end %>
       </header>
 
       <% if @scenes.empty? %>
-        <div class="empty">No scenes yet.</div>
+        <div class="empty"><%= @is_keeper ? "Add your first scene below." : "The Keeper hasn't added any scenes yet." %></div>
       <% else %>
         <ul class="list">
           <% @scenes.each do |a_scene| %>
@@ -39,9 +43,37 @@
               <% if a_scene.id == @the_campaign.current_scene_id %>
                 <span class="badge current">Current scene</span>
               <% end %>
+              <span class="spacer"></span>
+              <% if @is_keeper && a_scene.id != @the_campaign.current_scene_id %>
+                <form class="inline-form" action="/scenes/<%= a_scene.id %>/make_current" method="post">
+                  <input type="hidden" name="return_to" value="/campaigns/<%= @the_campaign.id %>">
+                  <button class="btn-sm btn-secondary" type="submit">Move the table here</button>
+                </form>
+              <% end %>
             </li>
           <% end %>
         </ul>
+      <% end %>
+
+      <% if @is_keeper %>
+        <details class="disclosure"<%= " open" if @scenes.empty? %>>
+          <summary>Add a scene</summary>
+          <form action="/campaigns/<%= @the_campaign.id %>/insert_scene" method="post">
+            <div>
+              <label for="new_scene_title">Title</label>
+              <input type="text" id="new_scene_title" name="title_param" placeholder="Hotel Lobby" required>
+            </div>
+            <div>
+              <label for="new_scene_description">Description</label>
+              <textarea id="new_scene_description" name="description_param" rows="3" placeholder="What the investigators see when they arrive"></textarea>
+            </div>
+            <div>
+              <label for="new_scene_map">Map image URL</label>
+              <input type="url" id="new_scene_map" name="map_image_param" placeholder="https://…">
+            </div>
+            <button type="submit">Add scene</button>
+          </form>
+        </details>
       <% end %>
     </div>
   </section>
@@ -75,10 +107,35 @@
                 <div class="small faint">played by <%= a_seat.user.display_name %></div>
               <% end %>
             </div>
+            <% if @is_keeper && a_seat.role != "keeper" %>
+              <span class="spacer"></span>
+              <a class="small faint" href="/delete_member/<%= a_seat.id %>" onclick="return confirm('Remove <%= j a_seat.character_name %> from the table?')">Remove</a>
+            <% end %>
           </li>
         <% end %>
       </ul>
     </div>
+
+    <%= render({ :partial => "shared/clue_panel", :locals => { :panel => @clue_panel, :is_keeper => @is_keeper, :campaign => @the_campaign, :limit => 6 } }) %>
+
+    <% if !@is_keeper %>
+      <div class="card">
+        <details class="disclosure" style="border:0; margin:0; padding:0">
+          <summary>Your seat</summary>
+          <form action="/modify_member/<%= @my_seat.id %>" method="post">
+            <div>
+              <label for="seat_name">Investigator name</label>
+              <input type="text" id="seat_name" name="character_name_param" value="<%= @my_seat.character_name %>" required>
+            </div>
+            <div class="row">
+              <button class="btn-sm" type="submit">Save</button>
+              <span class="spacer"></span>
+              <a class="btn btn-danger btn-sm" href="/delete_member/<%= @my_seat.id %>" onclick="return confirm('Leave this campaign? Your found clues will be lost.')">Leave campaign</a>
+            </div>
+          </form>
+        </details>
+      </div>
+    <% end %>
 
     <% if @is_keeper %>
       <div class="card">

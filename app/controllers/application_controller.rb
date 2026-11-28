@@ -16,4 +16,19 @@ class ApplicationController < ActionController::Base
     end
   end
 
+  private
+
+  # The signed-in user's seat in a campaign, or nil if they haven't joined it
+  def seat_in(campaign)
+    if campaign == nil
+      return nil
+    end
+
+    return campaign.members.where({ :user_id => @current_user.id }).first
+  end
+
+  def deny_access(message = "You're not part of that campaign.")
+    redirect_to("/campaigns", { :alert => message })
+  end
+
 end
