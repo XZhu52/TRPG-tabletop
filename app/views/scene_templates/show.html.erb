@@ -140,6 +140,25 @@
           </details>
         </div>
 
+        <div class="card" data-controller="clue-assistant"
+          data-clue-assistant-url-value="/scenes/<%= @the_scene.id %>/clue_suggestions"
+          data-clue-assistant-create-url-value="/scenes/<%= @the_scene.id %>/insert_clue">
+          <details class="disclosure" style="border:0; margin:0; padding:0">
+            <summary>Clue assistant (AI, optional)</summary>
+            <p class="small muted">Paste the part of your scenario that describes this location. The assistant suggests a read-aloud description and clues with map positions. Nothing is added until you click.</p>
+            <p class="small" data-clue-assistant-target="setup" hidden>
+              Uses your own Claude, OpenAI, or Gemini key. <a href="/ai_settings">Add a key in AI settings →</a>
+            </p>
+            <div>
+              <label for="assistant_text">Scenario text</label>
+              <textarea id="assistant_text" rows="6" maxlength="12000" data-clue-assistant-target="text" placeholder="The tea house is narrow and dim…"></textarea>
+            </div>
+            <button type="button" data-clue-assistant-target="button" data-action="clue-assistant#suggest">Suggest clues</button>
+            <p class="small" data-clue-assistant-target="status" hidden style="margin-top:0.6rem"></p>
+            <div class="suggestions" data-clue-assistant-target="results"></div>
+          </details>
+        </div>
+
         <div class="card">
           <details class="disclosure" style="border:0; margin:0; padding:0">
             <summary>Edit scene</summary>

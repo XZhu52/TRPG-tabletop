@@ -1,0 +1,53 @@
+<% content_for(:title, "AI settings") %>
+<% content_for(:container_class, "narrow") %>
+
+<div class="card" data-controller="ai-settings" data-ai-settings-providers-value="<%= AiClient::PROVIDERS.to_json %>">
+  <header>
+    <div class="eyebrow">Optional</div>
+    <h1>AI settings</h1>
+    <p class="muted small">
+      The Keeper's clue assistant can turn pasted scenario text into suggested clues. It uses your own API key, so
+      nobody else spends your credits. Everything else in Mythos Table works without a key.
+    </p>
+  </header>
+
+  <form data-action="submit->ai-settings#save">
+    <div>
+      <label for="ai_provider">Provider</label>
+      <select id="ai_provider" data-ai-settings-target="provider" data-action="change->ai-settings#providerChanged">
+        <% AiClient::PROVIDERS.each do |key, settings| %>
+          <option value="<%= key %>"><%= settings[:name] %></option>
+        <% end %>
+      </select>
+    </div>
+
+    <div>
+      <label for="ai_model">Model</label>
+      <input type="text" id="ai_model" list="ai_model_options" data-ai-settings-target="model" autocomplete="off">
+      <datalist id="ai_model_options" data-ai-settings-target="modelOptions"></datalist>
+      <p class="hint">Pick a suggestion or type any model name your key can use.</p>
+    </div>
+
+    <div>
+      <label for="ai_key">API key</label>
+      <input type="password" id="ai_key" data-ai-settings-target="key" autocomplete="off" spellcheck="false">
+      <p class="hint" data-ai-settings-target="keyHint"></p>
+    </div>
+
+    <div class="row">
+      <button type="submit">Save in this browser</button>
+      <button class="btn-secondary" type="button" data-action="ai-settings#test">Test connection</button>
+      <span class="spacer"></span>
+      <button class="btn-danger btn-sm" type="button" data-action="ai-settings#forget">Forget key</button>
+    </div>
+  </form>
+
+  <p class="small" data-ai-settings-target="status" hidden></p>
+
+  <hr>
+  <ul class="small muted" style="padding-left: 1.1rem; margin: 0">
+    <li>Your key is stored only in this browser's local storage, never in our database.</li>
+    <li>When you use the assistant, the key goes with that one request to our server, which passes it to the provider you chose. It isn't logged or saved.</li>
+    <li>Anyone using this browser profile can use the saved key. Use "Forget key" on shared computers.</li>
+  </ul>
+</div>
