@@ -27,6 +27,7 @@ class MembersController < ApplicationController
 
     if the_member.valid?
       the_member.save
+      broadcast_table_change(the_campaign)
       redirect_to("/campaigns/#{the_campaign.id}", { :notice => "Welcome to #{the_campaign.title}, #{the_member.character_name}." })
     else
       redirect_to("/join", { :alert => the_member.errors.full_messages.to_sentence })
@@ -46,6 +47,7 @@ class MembersController < ApplicationController
 
     if the_member.valid?
       the_member.save
+      broadcast_table_change(the_member.campaign)
       redirect_to("/campaigns/#{the_member.campaign_id}", { :notice => "Seat updated." })
     else
       redirect_to("/campaigns/#{the_member.campaign_id}", { :alert => the_member.errors.full_messages.to_sentence })
@@ -66,6 +68,7 @@ class MembersController < ApplicationController
     end
 
     the_member.destroy
+    broadcast_table_change(the_campaign)
 
     if the_member.user_id == @current_user.id
       redirect_to("/campaigns", { :notice => "You left #{the_campaign.title}." })

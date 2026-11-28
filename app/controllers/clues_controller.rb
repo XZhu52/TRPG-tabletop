@@ -20,6 +20,8 @@ class CluesController < ApplicationController
         sync_reveals(the_clue, the_scene.campaign.investigators.pluck(:id))
       end
 
+      broadcast_table_change(the_scene.campaign)
+
       redirect_to("/scenes/#{the_scene.id}?clue=#{the_clue.id}", { :notice => "Clue placed." })
     else
       redirect_to("/scenes/#{the_scene.id}", { :alert => the_clue.errors.full_messages.to_sentence })
@@ -31,6 +33,7 @@ class CluesController < ApplicationController
 
     if @the_clue.valid?
       @the_clue.save
+      broadcast_table_change(@the_clue.scene.campaign)
       redirect_to("/scenes/#{@the_clue.scene_id}?clue=#{@the_clue.id}", { :notice => "Clue updated." })
     else
       redirect_to("/scenes/#{@the_clue.scene_id}?clue=#{@the_clue.id}", { :alert => @the_clue.errors.full_messages.to_sentence })
@@ -39,7 +42,9 @@ class CluesController < ApplicationController
 
   def destroy
     the_scene_id = @the_clue.scene_id
+    the_campaign = @the_clue.scene.campaign
     @the_clue.destroy
+    broadcast_table_change(the_campaign)
 
     redirect_to("/scenes/#{the_scene_id}", { :notice => "Clue deleted." })
   end
@@ -62,6 +67,7 @@ class CluesController < ApplicationController
       end
 
     sync_reveals(@the_clue, wanted_ids)
+    broadcast_table_change(@the_clue.scene.campaign)
 
     redirect_to("/scenes/#{@the_clue.scene_id}?clue=#{@the_clue.id}", { :notice => reveal_message(@the_clue, wanted_ids, investigator_ids) })
   end
