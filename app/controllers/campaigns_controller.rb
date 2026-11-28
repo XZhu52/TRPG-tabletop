@@ -1,4 +1,7 @@
 class CampaignsController < ApplicationController
+  before_action(:load_campaign_for_members, { :only => [:show] })
+  before_action(:load_campaign_for_keeper, { :only => [:update, :destroy] })
+
   def index
     # Only campaigns I run or have joined (the keeper has a seat too)
     @my_seats = @current_user.members.includes(:campaign).order({ :created_at => :desc })
@@ -7,11 +10,10 @@ class CampaignsController < ApplicationController
   end
 
   def show
-    the_id = params.fetch("path_id")
-
-    matching_campaigns = Campaign.where({ :id => the_id })
-
-    @the_campaign = matching_campaigns.at(0)
+    @my_seat = @the_campaign.members.where({ :user_id => @current_user.id }).first
+    @is_keeper = @the_campaign.keeper_id == @current_user.id
+    @seats = @the_campaign.members.includes(:user).order({ :role => :desc, :created_at => :asc })
+    @scenes = @the_campaign.scenes.order({ :created_at => :asc })
 
     render({ :template => "campaign_templates/show" })
   end
@@ -32,15 +34,12 @@ class CampaignsController < ApplicationController
   end
 
   def update
-    the_id = params.fetch("path_id")
-    the_campaign = Campaign.where({ :id => the_id }).at(0)
+    the_campaign = @the_campaign
 
     the_campaign.title = params.fetch("title_param")
     the_campaign.description = params.fetch("description_param")
     the_campaign.status = params.fetch("status_param")
-    the_campaign.invite_code = params.fetch("invite_code_param")
-    the_campaign.keeper_id = params.fetch("keeper_id_param")
-    the_campaign.current_scene_id = params.fetch("current_scene_id_param")
+    the_campaign.current_scene_id = params.fetch("current_scene_id_param").presence
 
     if the_campaign.valid?
       the_campaign.save
@@ -51,11 +50,28 @@ class CampaignsController < ApplicationController
   end
 
   def destroy
-    the_id = params.fetch("path_id")
-    the_campaign = Campaign.where({ :id => the_id }).at(0)
-
-    the_campaign.destroy
+    @the_campaign.destroy
 
     redirect_to("/campaigns", { :notice => "Campaign deleted successfully." } )
+  end
+
+  private
+
+  # Anyone with a seat (Keeper or investigator) may view the campaign
+  def load_campaign_for_members
+    @the_campaign = Campaign.where({ :id => params.fetch("path_id") }).first
+
+    if @the_campaign == nil || @the_campaign.members.where({ :user_id => @current_user.id }).none?
+      redirect_to("/campaigns", { :alert => "You're not part of that campaign." })
+    end
+  end
+
+  # Only the Keeper may change or delete the campaign
+  def load_campaign_for_keeper
+    @the_campaign = Campaign.where({ :id => params.fetch("path_id") }).first
+
+    if @the_campaign == nil || @the_campaign.keeper_id != @current_user.id
+      redirect_to("/campaigns", { :alert => "Only the Keeper can change that campaign." })
+    end
   end
 end
