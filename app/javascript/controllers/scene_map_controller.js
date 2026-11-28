@@ -44,7 +44,13 @@ export default class extends Controller {
 
   select(event) {
     event.stopPropagation()
-    this.show(Number(event.currentTarget.dataset.clueId))
+    const clueId = Number(event.currentTarget.dataset.clueId)
+    this.show(clueId)
+
+    // Remember the selection in the URL so a live refresh (or reload) keeps it open
+    const url = new URL(window.location.href)
+    url.searchParams.set("clue", clueId)
+    window.history.replaceState(window.history.state, "", url)
   }
 
   show(clueId) {

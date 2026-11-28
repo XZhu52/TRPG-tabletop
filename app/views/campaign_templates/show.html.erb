@@ -1,3 +1,4 @@
+<% content_for(:live_stream) { turbo_stream_from("campaign_#{@the_campaign.id}") } %>
 <% content_for(:title, @the_campaign.title) %>
 
 <div class="breadcrumb"><a href="/campaigns">My campaigns</a> / <%= @the_campaign.title %></div>

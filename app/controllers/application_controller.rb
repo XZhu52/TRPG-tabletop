@@ -31,4 +31,16 @@ class ApplicationController < ActionController::Base
     redirect_to("/campaigns", { :alert => message })
   end
 
+  # Tell every open page of this campaign that something changed.
+  # Pages re-fetch themselves, so each person still sees only what they're allowed to see.
+  # The person who made the change is skipped; they already get a redirect.
+  def broadcast_table_change(campaign)
+    Turbo::StreamsChannel.broadcast_action_to(
+      "campaign_#{campaign.id}",
+      :action => "live_refresh",
+      :target => "live-main",
+      :attributes => { "data-actor-id" => @current_user&.id.to_s, "data-current-scene-id" => campaign.current_scene_id.to_s }
+    )
+  end
+
 end

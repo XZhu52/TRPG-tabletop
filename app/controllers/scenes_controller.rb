@@ -17,6 +17,7 @@ class ScenesController < ApplicationController
 
     if the_scene.valid?
       the_scene.save
+      broadcast_table_change(the_campaign)
       redirect_to("/scenes/#{the_scene.id}", { :notice => "Scene added. Click the map to place clues." })
     else
       redirect_to("/campaigns/#{the_campaign.id}", { :alert => the_scene.errors.full_messages.to_sentence })
@@ -57,6 +58,7 @@ class ScenesController < ApplicationController
 
     if @the_scene.valid?
       @the_scene.save
+      broadcast_table_change(@the_scene.campaign)
       redirect_to("/scenes/#{@the_scene.id}", { :notice => "Scene updated." })
     else
       redirect_to("/scenes/#{@the_scene.id}", { :alert => @the_scene.errors.full_messages.to_sentence })
@@ -67,6 +69,7 @@ class ScenesController < ApplicationController
     the_campaign = @the_scene.campaign
     the_campaign.current_scene_id = @the_scene.id
     the_campaign.save
+    broadcast_table_change(the_campaign)
 
     return_to = params.fetch("return_to", "")
     if !return_to.start_with?("/") || return_to.start_with?("//")
@@ -77,8 +80,10 @@ class ScenesController < ApplicationController
   end
 
   def destroy
-    the_campaign_id = @the_scene.campaign_id
+    the_campaign = @the_scene.campaign
+    the_campaign_id = the_campaign.id
     @the_scene.destroy
+    broadcast_table_change(the_campaign.reload)
 
     redirect_to("/campaigns/#{the_campaign_id}", { :notice => "Scene deleted." })
   end

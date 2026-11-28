@@ -1,3 +1,4 @@
+<% content_for(:live_stream) { turbo_stream_from("campaign_#{@the_campaign.id}") } %>
 <% content_for(:title, "#{@the_scene.title} · #{@the_campaign.title}") %>
 
 <div class="breadcrumb"><a href="/campaigns">My campaigns</a> / <a href="/campaigns/<%= @the_campaign.id %>"><%= @the_campaign.title %></a> / <%= @the_scene.title %></div>
@@ -32,6 +33,8 @@
     </a>
   <% end %>
 </nav>
+
+<div data-live-scene-id="<%= @the_scene.id %>" data-live-was-current="<%= @the_campaign.current_scene_id == @the_scene.id %>" hidden></div>
 
 <div data-controller="scene-map" data-scene-map-editable-value="<%= @is_keeper %>" data-scene-map-selected-value="<%= @selected_clue_id %>">
   <div class="grid grid-main-side">

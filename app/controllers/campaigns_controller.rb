@@ -52,6 +52,7 @@ class CampaignsController < ApplicationController
 
     if the_campaign.valid?
       the_campaign.save
+      broadcast_table_change(the_campaign)
       redirect_to("/campaigns/#{the_campaign.id}", { :notice => "Campaign updated successfully." } )
     else
       redirect_to("/campaigns/#{the_campaign.id}", { :alert => the_campaign.errors.full_messages.to_sentence })

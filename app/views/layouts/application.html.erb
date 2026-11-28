@@ -6,6 +6,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
+    <meta name="current-user-id" content="<%= @current_user&.id %>">
     <%= csp_meta_tag %>
 
     <%= yield :head %>
@@ -64,7 +65,9 @@
       </div>
     <% end %>
 
-    <main class="container <%= content_for(:container_class) %>">
+    <%= yield(:live_stream) %>
+
+    <main id="live-main" class="container <%= content_for(:container_class) %>">
       <%= yield %>
     </main>
   </body>
