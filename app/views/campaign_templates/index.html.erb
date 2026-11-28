@@ -1,0 +1,79 @@
+<div class="card">
+  <header>
+    <h1>
+      List of all campaigns
+    </h1>
+  </header>
+
+  <ul>
+    <% @list_of_campaigns.each do |a_campaign| %>
+      <li>
+        <a href="/campaigns/<%= a_campaign.id %>">
+          Campaign #<%= a_campaign.id %>
+        </a>
+      </li>
+    <% end %>
+  </ul>
+</div>
+
+<div class="card">
+  <header>
+    <h2>
+      Add a new campaign
+    </h2>
+  </header>
+
+  <form action="/insert_campaign" method="post">
+    <div>
+      <label for="title_field">
+        Title
+      </label>
+
+      <input type="text" id="title_field" name="title_param">
+    </div>
+
+    <div>
+      <label for="description_field">
+        Description
+      </label>
+
+      <textarea id="description_field" name="description_param" rows="3"></textarea>
+    </div>
+
+    <div>
+      <label for="status_field">
+        Status
+      </label>
+
+      <input type="text" id="status_field" name="status_param">
+    </div>
+
+    <div>
+      <label for="invite_code_field">
+        Invite code
+      </label>
+
+      <input type="text" id="invite_code_field" name="invite_code_param">
+    </div>
+
+    <div>
+      <label for="keeper_id_field">
+        Keeper
+      </label>
+
+      <input type="number" id="keeper_id_field" name="keeper_id_param">
+    </div>
+
+    <div>
+      <label for="current_scene_id_field">
+        Current scene
+      </label>
+
+      <input type="number" id="current_scene_id_field" name="current_scene_id_param">
+    </div>
+
+    <button type="submit">
+      Create campaign
+    </button>
+  </form>
+</div>

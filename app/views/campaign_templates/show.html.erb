@@ -1,0 +1,140 @@
+<nav aria-label="breadcrumb">
+  <ul>
+    <li><a href="/campaigns">Campaigns</a></li>
+    <li>Campaign #<%= @the_campaign.id %></li>
+  </ul>
+</nav>
+
+<div class="card">
+  <header>
+    <h1>
+      Campaign #<%= @the_campaign.id %> details
+    </h1>
+  </header>
+
+  <dl>
+    <dt>
+      Title
+    </dt>
+    <dd>
+      <%= @the_campaign.title %>
+    </dd>
+
+    <dt>
+      Description
+    </dt>
+    <dd>
+      <%= @the_campaign.description %>
+    </dd>
+
+    <dt>
+      Status
+    </dt>
+    <dd>
+      <%= @the_campaign.status %>
+    </dd>
+
+    <dt>
+      Invite code
+    </dt>
+    <dd>
+      <%= @the_campaign.invite_code %>
+    </dd>
+
+    <dt>
+      Keeper
+    </dt>
+    <dd>
+      <%= @the_campaign.keeper_id %>
+    </dd>
+
+    <dt>
+      Current scene
+    </dt>
+    <dd>
+      <%= @the_campaign.current_scene_id %>
+    </dd>
+
+    <dt>
+      Created at
+    </dt>
+    <dd>
+      <%= time_ago_in_words(@the_campaign.created_at) %> ago
+    </dd>
+
+    <dt>
+      Updated at
+    </dt>
+    <dd>
+      <%= time_ago_in_words(@the_campaign.updated_at) %> ago
+    </dd>
+  </dl>
+
+  <p>
+    <a href="/delete_campaign/<%= @the_campaign.id %>" class="btn btn-outline">
+      Delete campaign
+    </a>
+  </p>
+</div>
+
+<div class="card">
+  <header>
+    <h2>
+      Edit campaign
+    </h2>
+  </header>
+
+  <form action="/modify_campaign/<%= @the_campaign.id %>" method="post">
+    <div>
+      <label for="title_field">
+        Title
+      </label>
+
+      <input type="text" id="title_field" name="title_param" value="<%= @the_campaign.title %>">
+    </div>
+
+    <div>
+      <label for="description_field">
+        Description
+      </label>
+
+      <textarea id="description_field" name="description_param"><%= @the_campaign.description %></textarea>
+    </div>
+
+    <div>
+      <label for="status_field">
+        Status
+      </label>
+
+      <input type="text" id="status_field" name="status_param" value="<%= @the_campaign.status %>">
+    </div>
+
+    <div>
+      <label for="invite_code_field">
+        Invite code
+      </label>
+
+      <input type="text" id="invite_code_field" name="invite_code_param" value="<%= @the_campaign.invite_code %>">
+    </div>
+
+    <div>
+      <label for="keeper_id_field">
+        Keeper
+      </label>
+
+      <input type="number" id="keeper_id_field" name="keeper_id_param" value="<%= @the_campaign.keeper_id %>">
+    </div>
+
+    <div>
+      <label for="current_scene_id_field">
+        Current scene
+      </label>
+
+      <input type="number" id="current_scene_id_field" name="current_scene_id_param" value="<%= @the_campaign.current_scene_id %>">
+    </div>
+
+    <button type="submit">
+      Update campaign
+    </button>
+  </form>
+</div>

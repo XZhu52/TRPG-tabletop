@@ -1,0 +1,110 @@
+<nav aria-label="breadcrumb">
+  <ul>
+    <li><a href="/scenes">Scenes</a></li>
+    <li>Scene #<%= @the_scene.id %></li>
+  </ul>
+</nav>
+
+<div class="card">
+  <header>
+    <h1>
+      Scene #<%= @the_scene.id %> details
+    </h1>
+  </header>
+
+  <dl>
+    <dt>
+      Campaign
+    </dt>
+    <dd>
+      <%= @the_scene.campaign_id %>
+    </dd>
+
+    <dt>
+      Title
+    </dt>
+    <dd>
+      <%= @the_scene.title %>
+    </dd>
+
+    <dt>
+      Description
+    </dt>
+    <dd>
+      <%= @the_scene.description %>
+    </dd>
+
+    <dt>
+      Map image
+    </dt>
+    <dd>
+      <%= @the_scene.map_image %>
+    </dd>
+
+    <dt>
+      Created at
+    </dt>
+    <dd>
+      <%= time_ago_in_words(@the_scene.created_at) %> ago
+    </dd>
+
+    <dt>
+      Updated at
+    </dt>
+    <dd>
+      <%= time_ago_in_words(@the_scene.updated_at) %> ago
+    </dd>
+  </dl>
+
+  <p>
+    <a href="/delete_scene/<%= @the_scene.id %>" class="btn btn-outline">
+      Delete scene
+    </a>
+  </p>
+</div>
+
+<div class="card">
+  <header>
+    <h2>
+      Edit scene
+    </h2>
+  </header>
+
+  <form action="/modify_scene/<%= @the_scene.id %>" method="post">
+    <div>
+      <label for="campaign_id_field">
+        Campaign
+      </label>
+
+      <input type="number" id="campaign_id_field" name="campaign_id_param" value="<%= @the_scene.campaign_id %>">
+    </div>
+
+    <div>
+      <label for="title_field">
+        Title
+      </label>
+
+      <input type="text" id="title_field" name="title_param" value="<%= @the_scene.title %>">
+    </div>
+
+    <div>
+      <label for="description_field">
+        Description
+      </label>
+
+      <textarea id="description_field" name="description_param"><%= @the_scene.description %></textarea>
+    </div>
+
+    <div>
+      <label for="map_image_field">
+        Map image
+      </label>
+
+      <input type="text" id="map_image_field" name="map_image_param" value="<%= @the_scene.map_image %>">
+    </div>
+
+    <button type="submit">
+      Update scene
+    </button>
+  </form>
+</div>

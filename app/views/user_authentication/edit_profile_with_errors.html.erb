@@ -1,0 +1,45 @@
+<div >
+  <h5>
+    Edit User Account
+  </h5>
+
+  <% if @user.errors.any? %>
+  <% @user.errors.full_messages.each do |message| %>
+    <div class="alert">
+      <%= message %>
+    </div>
+  <% end %>
+  <% end %>
+  <div>
+    <form action="/modify_user" method="post">
+              
+      <div>
+        <label for="email_field">Email</label>
+          
+        <input id="email_field" name="email_param" value="<%= @current_user.email %>">
+          
+      </div>
+                                    
+      <div>
+        <label for="display_name_field">Display name</label>
+          
+        <input id="display_name_field" name="display_name_param" value="<%= @current_user.display_name %>">
+          
+      </div>
+              
+      <div>
+        <label for="password_field">Password</label>
+        <input id="password_field" name="password_param" placeholder="Choose a new password..." type="password">
+      </div>
+    
+      <div>
+        <label for="password_confirmation_field">Password Confirmation</label>
+        <input id="password_confirmation_field" name="password_confirmation_param" placeholder="Confirm your new password..." type="password">
+      </div>
+
+      <button>
+        Update account
+      </button>
+    </form>
+  </div>
+</div>
