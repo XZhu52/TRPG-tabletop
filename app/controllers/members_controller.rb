@@ -12,7 +12,7 @@ class MembersController < ApplicationController
       return
     end
 
-    existing_seat = the_campaign.members.where({ :user_id => @current_user.id }).first
+    existing_seat = seat_in(the_campaign)
 
     if existing_seat != nil
       redirect_to("/campaigns/#{the_campaign.id}", { :notice => "You're already in #{the_campaign.title}." })
@@ -33,62 +33,44 @@ class MembersController < ApplicationController
     end
   end
 
-  def index
-    matching_members = Member.all
-
-    @list_of_members = matching_members.order({ :created_at => :desc })
-
-    render({ :template => "member_templates/index" })
-  end
-
-  def show
-    the_id = params.fetch("path_id")
-
-    matching_members = Member.where({ :id => the_id })
-
-    @the_member = matching_members.at(0)
-
-    render({ :template => "member_templates/show" })
-  end
-
-  def create
-    the_member = Member.new
-    the_member.campaign_id = params.fetch("campaign_id_param")
-    the_member.user_id = params.fetch("user_id_param")
-    the_member.character_name = params.fetch("character_name_param")
-    the_member.role = params.fetch("role_param")
-
-    if the_member.valid?
-      the_member.save
-      redirect_to("/members", { :notice => "Member created successfully." })
-    else
-      redirect_to("/members", { :alert => the_member.errors.full_messages.to_sentence })
-    end
-  end
-
+  # A player renames their own investigator
   def update
-    the_id = params.fetch("path_id")
-    the_member = Member.where({ :id => the_id }).at(0)
+    the_member = Member.where({ :id => params.fetch("path_id") }).first
 
-    the_member.campaign_id = params.fetch("campaign_id_param")
-    the_member.user_id = params.fetch("user_id_param")
+    if the_member == nil || the_member.user_id != @current_user.id
+      deny_access("You can only edit your own seat.")
+      return
+    end
+
     the_member.character_name = params.fetch("character_name_param")
-    the_member.role = params.fetch("role_param")
 
     if the_member.valid?
       the_member.save
-      redirect_to("/members/#{the_member.id}", { :notice => "Member updated successfully." } )
+      redirect_to("/campaigns/#{the_member.campaign_id}", { :notice => "Seat updated." })
     else
-      redirect_to("/members/#{the_member.id}", { :alert => the_member.errors.full_messages.to_sentence })
+      redirect_to("/campaigns/#{the_member.campaign_id}", { :alert => the_member.errors.full_messages.to_sentence })
     end
   end
 
+  # A player leaves, or the Keeper removes a player. The Keeper's own seat can't be removed.
   def destroy
-    the_id = params.fetch("path_id")
-    the_member = Member.where({ :id => the_id }).at(0)
+    the_member = Member.where({ :id => params.fetch("path_id") }).first
+    the_campaign = the_member&.campaign
+
+    allowed = the_member != nil && !the_member.keeper? &&
+      (the_member.user_id == @current_user.id || the_campaign.keeper_id == @current_user.id)
+
+    if !allowed
+      deny_access("You can't remove that seat.")
+      return
+    end
 
     the_member.destroy
 
-    redirect_to("/members", { :notice => "Member deleted successfully." } )
+    if the_member.user_id == @current_user.id
+      redirect_to("/campaigns", { :notice => "You left #{the_campaign.title}." })
+    else
+      redirect_to("/campaigns/#{the_campaign.id}", { :notice => "#{the_member.character_name} left the table." })
+    end
   end
 end

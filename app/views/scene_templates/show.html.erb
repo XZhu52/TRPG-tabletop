@@ -1,110 +1,222 @@
-<nav aria-label="breadcrumb">
-  <ul>
-    <li><a href="/scenes">Scenes</a></li>
-    <li>Scene #<%= @the_scene.id %></li>
-  </ul>
-</nav>
+<% content_for(:title, "#{@the_scene.title} · #{@the_campaign.title}") %>
 
-<div class="card">
-  <header>
-    <h1>
-      Scene #<%= @the_scene.id %> details
-    </h1>
-  </header>
+<div class="breadcrumb"><a href="/campaigns">My campaigns</a> / <a href="/campaigns/<%= @the_campaign.id %>"><%= @the_campaign.title %></a> / <%= @the_scene.title %></div>
 
-  <dl>
-    <dt>
-      Campaign
-    </dt>
-    <dd>
-      <%= @the_scene.campaign_id %>
-    </dd>
+<div class="page-head">
+  <div>
+    <div class="eyebrow">Scene</div>
+    <h1><%= @the_scene.title %></h1>
+    <div class="row">
+      <% if @the_campaign.current_scene_id == @the_scene.id %>
+        <span class="badge current">Current scene</span>
+      <% end %>
+      <% if !@is_keeper %>
+        <span class="badge">You play <%= @my_seat.character_name %></span>
+      <% end %>
+    </div>
+  </div>
 
-    <dt>
-      Title
-    </dt>
-    <dd>
-      <%= @the_scene.title %>
-    </dd>
-
-    <dt>
-      Description
-    </dt>
-    <dd>
-      <%= @the_scene.description %>
-    </dd>
-
-    <dt>
-      Map image
-    </dt>
-    <dd>
-      <%= @the_scene.map_image %>
-    </dd>
-
-    <dt>
-      Created at
-    </dt>
-    <dd>
-      <%= time_ago_in_words(@the_scene.created_at) %> ago
-    </dd>
-
-    <dt>
-      Updated at
-    </dt>
-    <dd>
-      <%= time_ago_in_words(@the_scene.updated_at) %> ago
-    </dd>
-  </dl>
-
-  <p>
-    <a href="/delete_scene/<%= @the_scene.id %>" class="btn btn-outline">
-      Delete scene
-    </a>
-  </p>
+  <div class="row">
+    <% if @is_keeper && @the_campaign.current_scene_id != @the_scene.id %>
+      <form class="inline-form" action="/scenes/<%= @the_scene.id %>/make_current" method="post">
+        <button type="submit">Move the table here</button>
+      </form>
+    <% end %>
+  </div>
 </div>
 
-<div class="card">
-  <header>
-    <h2>
-      Edit scene
-    </h2>
-  </header>
+<nav class="scene-tabs">
+  <% @scenes.each do |a_scene| %>
+    <a class="<%= "active" if a_scene.id == @the_scene.id %>" href="/scenes/<%= a_scene.id %>">
+      <%= a_scene.title %><% if a_scene.id == @the_campaign.current_scene_id %> <span class="here">●</span><% end %>
+    </a>
+  <% end %>
+</nav>
 
-  <form action="/modify_scene/<%= @the_scene.id %>" method="post">
-    <div>
-      <label for="campaign_id_field">
-        Campaign
-      </label>
+<div data-controller="scene-map" data-scene-map-editable-value="<%= @is_keeper %>" data-scene-map-selected-value="<%= @selected_clue_id %>">
+  <div class="grid grid-main-side">
+    <section class="stack">
+      <div class="card map-card">
+        <div class="map<%= " editable" if @is_keeper %>" data-scene-map-target="surface" data-action="click->scene-map#place">
+          <% if @the_scene.map_image.present? %>
+            <img src="<%= @the_scene.map_image %>" alt="Map of <%= @the_scene.title %>" draggable="false">
+          <% else %>
+            <div class="map-placeholder"><span><%= @is_keeper ? "No map image yet. You can still click to place clues, or add an image URL in Edit scene." : "No map for this scene." %></span></div>
+          <% end %>
 
-      <input type="number" id="campaign_id_field" name="campaign_id_param" value="<%= @the_scene.campaign_id %>">
-    </div>
+          <% @clues.each_with_index do |a_clue, index| %>
+            <button type="button"
+              class="pin<%= " concealed" if @is_keeper && a_clue.clue_reveals.empty? %>"
+              style="left: <%= a_clue.x_percent %>%; top: <%= a_clue.y_percent %>%"
+              title="<%= a_clue.title %>"
+              data-scene-map-target="pin"
+              data-clue-id="<%= a_clue.id %>"
+              data-action="click->scene-map#select"><%= index + 1 %></button>
+          <% end %>
 
-    <div>
-      <label for="title_field">
-        Title
-      </label>
+          <% if @is_keeper %>
+            <span class="pin ghost" data-scene-map-target="ghost" hidden>+</span>
+          <% end %>
+        </div>
 
-      <input type="text" id="title_field" name="title_param" value="<%= @the_scene.title %>">
-    </div>
+        <p class="small faint map-hint">
+          <% if @is_keeper %>
+            Click anywhere on the map to place a new clue. Dashed pins are hidden from every player.
+          <% else %>
+            Click a pin to read what you've found here.
+          <% end %>
+        </p>
+      </div>
 
-    <div>
-      <label for="description_field">
-        Description
-      </label>
+      <% if @the_scene.description.present? %>
+        <div class="card">
+          <p class="handout" style="margin:0"><%= @the_scene.description %></p>
+        </div>
+      <% end %>
 
-      <textarea id="description_field" name="description_param"><%= @the_scene.description %></textarea>
-    </div>
+      <% if @is_keeper %>
+        <div class="card">
+          <details class="disclosure" style="border:0; margin:0; padding:0" data-scene-map-target="newForm">
+            <summary>New clue</summary>
+            <form action="/scenes/<%= @the_scene.id %>/insert_clue" method="post">
+              <div>
+                <label for="new_clue_title">Title</label>
+                <input type="text" id="new_clue_title" name="title_param" placeholder="Torn train ticket" required data-scene-map-target="newTitle">
+              </div>
+              <div>
+                <label for="new_clue_description">What the investigators learn</label>
+                <textarea id="new_clue_description" name="description_param" rows="3"></textarea>
+              </div>
+              <div>
+                <label for="new_clue_image">Image URL (optional)</label>
+                <input type="url" id="new_clue_image" name="image_param" placeholder="https://…">
+              </div>
+              <div class="grid grid-2" style="gap:0.75rem">
+                <div class="field">
+                  <label for="new_clue_x">X (% from left)</label>
+                  <input type="number" id="new_clue_x" name="x_percent_param" min="0" max="100" step="0.1" value="50" data-scene-map-target="xField">
+                </div>
+                <div class="field">
+                  <label for="new_clue_y">Y (% from top)</label>
+                  <input type="number" id="new_clue_y" name="y_percent_param" min="0" max="100" step="0.1" value="50" data-scene-map-target="yField">
+                </div>
+              </div>
+              <div class="check">
+                <input type="hidden" name="reveal_to_all_param" value="0">
+                <input type="checkbox" id="new_clue_reveal" name="reveal_to_all_param" value="1">
+                <label for="new_clue_reveal">Reveal to every investigator right away</label>
+              </div>
+              <button type="submit">Place clue</button>
+            </form>
+          </details>
+        </div>
 
-    <div>
-      <label for="map_image_field">
-        Map image
-      </label>
+        <div class="card">
+          <details class="disclosure" style="border:0; margin:0; padding:0">
+            <summary>Edit scene</summary>
+            <form action="/modify_scene/<%= @the_scene.id %>" method="post">
+              <div>
+                <label for="scene_title">Title</label>
+                <input type="text" id="scene_title" name="title_param" value="<%= @the_scene.title %>" required>
+              </div>
+              <div>
+                <label for="scene_description">Description</label>
+                <textarea id="scene_description" name="description_param" rows="3"><%= @the_scene.description %></textarea>
+              </div>
+              <div>
+                <label for="scene_map">Map image URL</label>
+                <input type="url" id="scene_map" name="map_image_param" value="<%= @the_scene.map_image %>" placeholder="https://…">
+              </div>
+              <div class="row">
+                <button type="submit">Save scene</button>
+                <span class="spacer"></span>
+                <a class="btn btn-danger btn-sm" href="/delete_scene/<%= @the_scene.id %>" onclick="return confirm('Delete this scene and its clues?')">Delete scene</a>
+              </div>
+            </form>
+          </details>
+        </div>
+      <% end %>
+    </section>
 
-      <input type="text" id="map_image_field" name="map_image_param" value="<%= @the_scene.map_image %>">
-    </div>
+    <aside class="stack">
+      <div class="card selected-clue">
+        <div data-scene-map-target="empty">
+          <div class="eyebrow">Selected clue</div>
+          <p class="muted small" style="margin:0">
+            <%= @clues.empty? ? (@is_keeper ? "No clues in this scene yet." : "You haven't found anything here yet.") : "Click a numbered pin on the map." %>
+          </p>
+        </div>
 
-    <button type="submit">
-      Update scene
-    </button>
-  </form>
+        <% @clues.each_with_index do |a_clue, index| %>
+          <div data-scene-map-target="detail" data-clue-id="<%= a_clue.id %>" hidden>
+            <div class="eyebrow">Clue <%= index + 1 %> · <%= @the_scene.title %></div>
+            <h2><%= a_clue.title %></h2>
+            <% if a_clue.image.present? %>
+              <img class="clue-image" src="<%= a_clue.image %>" alt="<%= a_clue.title %>">
+            <% end %>
+            <% if a_clue.description.present? %>
+              <p class="handout"><%= a_clue.description %></p>
+            <% end %>
+
+            <% if @is_keeper %>
+              <hr>
+              <form action="/clues/<%= a_clue.id %>/reveal" method="post">
+                <div class="eyebrow">Who can see this</div>
+                <% if @investigators.empty? %>
+                  <p class="small muted">No investigators have joined yet.</p>
+                <% else %>
+                  <% @investigators.each do |an_investigator| %>
+                    <div class="check">
+                      <input type="checkbox" id="reveal_<%= a_clue.id %>_<%= an_investigator.id %>" name="member_ids[]" value="<%= an_investigator.id %>" <%= "checked" if a_clue.revealed_to?(an_investigator) %>>
+                      <label for="reveal_<%= a_clue.id %>_<%= an_investigator.id %>"><%= an_investigator.character_name %></label>
+                    </div>
+                  <% end %>
+                  <div class="row" style="margin-top:0.6rem">
+                    <button class="btn-sm" type="submit" name="mode" value="selected">Save</button>
+                    <button class="btn-sm btn-secondary" type="submit" name="mode" value="all">Reveal to all</button>
+                    <button class="btn-sm btn-secondary" type="submit" name="mode" value="none">Hide</button>
+                  </div>
+                <% end %>
+              </form>
+
+              <details class="disclosure">
+                <summary>Edit clue</summary>
+                <form action="/modify_clue/<%= a_clue.id %>" method="post">
+                  <div>
+                    <label for="clue_<%= a_clue.id %>_title">Title</label>
+                    <input type="text" id="clue_<%= a_clue.id %>_title" name="title_param" value="<%= a_clue.title %>" required>
+                  </div>
+                  <div>
+                    <label for="clue_<%= a_clue.id %>_description">Description</label>
+                    <textarea id="clue_<%= a_clue.id %>_description" name="description_param" rows="3"><%= a_clue.description %></textarea>
+                  </div>
+                  <div>
+                    <label for="clue_<%= a_clue.id %>_image">Image URL</label>
+                    <input type="url" id="clue_<%= a_clue.id %>_image" name="image_param" value="<%= a_clue.image %>">
+                  </div>
+                  <div class="grid grid-2" style="gap:0.75rem">
+                    <div class="field">
+                      <label for="clue_<%= a_clue.id %>_x">X %</label>
+                      <input type="number" id="clue_<%= a_clue.id %>_x" name="x_percent_param" min="0" max="100" step="0.1" value="<%= a_clue.x_percent %>">
+                    </div>
+                    <div class="field">
+                      <label for="clue_<%= a_clue.id %>_y">Y %</label>
+                      <input type="number" id="clue_<%= a_clue.id %>_y" name="y_percent_param" min="0" max="100" step="0.1" value="<%= a_clue.y_percent %>">
+                    </div>
+                  </div>
+                  <div class="row">
+                    <button class="btn-sm" type="submit">Save clue</button>
+                    <span class="spacer"></span>
+                    <a class="btn btn-danger btn-sm" href="/delete_clue/<%= a_clue.id %>" onclick="return confirm('Delete this clue?')">Delete</a>
+                  </div>
+                </form>
+              </details>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+
+      <%= render({ :partial => "shared/clue_panel", :locals => { :panel => @clue_panel, :is_keeper => @is_keeper, :campaign => @the_campaign, :limit => 8 } }) %>
+    </aside>
+  </div>
 </div>

@@ -1,0 +1,42 @@
+<%# locals: (panel:, is_keeper:, campaign:, limit: nil) %>
+<% items = limit ? panel.first(limit) : panel %>
+
+<div class="card clue-panel">
+  <header class="row">
+    <h2 style="margin:0"><%= is_keeper ? "All clues" : "Clues found" %></h2>
+    <span class="spacer"></span>
+    <span class="badge"><%= panel.size %></span>
+  </header>
+
+  <% if items.empty? %>
+    <div class="empty small">
+      <%= is_keeper ? "No clues placed yet. Open a scene and click its map." : "Nothing yet. Keep investigating." %>
+    </div>
+  <% else %>
+    <ul class="list">
+      <% items.each do |item| %>
+        <% a_clue = is_keeper ? item : item.clue %>
+        <li>
+          <span class="clue-dot<%= " concealed" if is_keeper && a_clue.clue_reveals.empty? %>"></span>
+          <div style="min-width:0">
+            <a href="/scenes/<%= a_clue.scene_id %>?clue=<%= a_clue.id %>"><%= a_clue.title %></a>
+            <div class="small faint">
+              <%= a_clue.scene.title %>
+              <% if is_keeper %>
+                · <%= a_clue.clue_reveals.empty? ? "hidden" : "seen by #{a_clue.clue_reveals.size}" %>
+              <% else %>
+                · found <%= time_ago_in_words(item.created_at) %> ago
+              <% end %>
+            </div>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+
+    <% if limit && panel.size > limit %>
+      <p class="small" style="margin: 0.75rem 0 0"><a href="/campaigns/<%= campaign.id %>/clues">See all <%= panel.size %> clues →</a></p>
+    <% elsif limit %>
+      <p class="small" style="margin: 0.75rem 0 0"><a href="/campaigns/<%= campaign.id %>/clues">Open the clue log →</a></p>
+    <% end %>
+  <% end %>
+</div>

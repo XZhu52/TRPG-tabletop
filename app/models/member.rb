@@ -24,6 +24,19 @@ class Member < ApplicationRecord
   validates(:user_id, { :uniqueness => { :scope => :campaign_id, :message => "already has a seat in this campaign" } })
   validate(:keeper_role_matches_campaign_keeper)
 
+  def keeper?
+    return self.role == "keeper"
+  end
+
+  # What shows on the map and in the clue panel for this seat
+  def visible_clues
+    if self.keeper?
+      return self.campaign.clues
+    else
+      return self.revealed_clues
+    end
+  end
+
   private
 
   # Only the campaign's keeper (campaigns.keeper_id) may hold the Keeper seat,

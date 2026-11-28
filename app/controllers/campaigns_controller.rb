@@ -1,5 +1,5 @@
 class CampaignsController < ApplicationController
-  before_action(:load_campaign_for_members, { :only => [:show] })
+  before_action(:load_campaign_for_members, { :only => [:show, :clue_log] })
   before_action(:load_campaign_for_keeper, { :only => [:update, :destroy] })
 
   def index
@@ -14,8 +14,17 @@ class CampaignsController < ApplicationController
     @is_keeper = @the_campaign.keeper_id == @current_user.id
     @seats = @the_campaign.members.includes(:user).order({ :role => :desc, :created_at => :asc })
     @scenes = @the_campaign.scenes.order({ :created_at => :asc })
+    @clue_panel = clue_panel_for(@my_seat)
 
     render({ :template => "campaign_templates/show" })
+  end
+
+  def clue_log
+    @my_seat = @the_campaign.members.where({ :user_id => @current_user.id }).first
+    @is_keeper = @my_seat.keeper?
+    @clue_panel = clue_panel_for(@my_seat)
+
+    render({ :template => "campaign_templates/clue_log" })
   end
 
   def create
@@ -56,6 +65,14 @@ class CampaignsController < ApplicationController
   end
 
   private
+
+  def clue_panel_for(seat)
+    if seat.keeper?
+      return seat.campaign.clues.includes(:scene, { :clue_reveals => :member }).order({ :created_at => :asc })
+    else
+      return seat.clue_reveals.includes({ :clue => :scene }).order({ :created_at => :desc })
+    end
+  end
 
   # Anyone with a seat (Keeper or investigator) may view the campaign
   def load_campaign_for_members
