@@ -11,6 +11,7 @@
 
 @import url("dev_toolbar.css");
 @import url("custom-image.css");
+@import url("theme.css");
 
 /* Bootstrap sets scroll-behavior: smooth on :root, which
    interferes with Turbo's scroll preservation during morphs. */
