@@ -22,4 +22,23 @@ class Member < ApplicationRecord
   validates(:character_name, { :presence => true })
   validates(:role, { :inclusion => { :in => ["keeper", "investigator"] } })
   validates(:user_id, { :uniqueness => { :scope => :campaign_id, :message => "already has a seat in this campaign" } })
+  validate(:keeper_role_matches_campaign_keeper)
+
+  private
+
+  # Only the campaign's keeper (campaigns.keeper_id) may hold the Keeper seat,
+  # and the keeper may not hold any other seat.
+  def keeper_role_matches_campaign_keeper
+    if self.campaign.nil? || self.user_id.nil?
+      return
+    end
+
+    is_campaign_keeper = self.user_id == self.campaign.keeper_id
+
+    if self.role == "keeper" && !is_campaign_keeper
+      self.errors.add(:role, "can only be keeper for the campaign's keeper")
+    elsif self.role != "keeper" && is_campaign_keeper
+      self.errors.add(:role, "must be keeper for the campaign's keeper")
+    end
+  end
 end

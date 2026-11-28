@@ -26,4 +26,36 @@ class Campaign < ApplicationRecord
   validates(:title, { :presence => true })
   validates(:status, { :inclusion => { :in => ["planning", "in_play", "finished"] } })
   validates(:invite_code, { :presence => true, :uniqueness => { :case_sensitive => false } })
+  validate(:current_scene_belongs_to_this_campaign)
+  validate(:keeper_cannot_change, { :on => :update })
+
+  # keeper_id is the one source of truth for who runs the campaign;
+  # their Keeper seat is created automatically.
+  after_create(:create_keeper_seat)
+
+  def keeper_seat
+    return self.members.where({ :role => "keeper" }).first
+  end
+
+  def investigators
+    return self.members.where({ :role => "investigator" })
+  end
+
+  private
+
+  def current_scene_belongs_to_this_campaign
+    if self.current_scene.present? && self.current_scene.campaign_id != self.id
+      self.errors.add(:current_scene, "must be a scene in this campaign")
+    end
+  end
+
+  def keeper_cannot_change
+    if self.keeper_id_changed?
+      self.errors.add(:keeper, "can't be changed after the campaign is created")
+    end
+  end
+
+  def create_keeper_seat
+    self.members.create!({ :user => self.keeper, :role => "keeper", :character_name => self.keeper.display_name.presence || "Keeper" })
+  end
 end
