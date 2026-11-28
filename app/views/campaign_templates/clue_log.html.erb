@@ -17,8 +17,9 @@
     <% @clue_panel.each do |item| %>
       <% a_clue = @is_keeper ? item : item.clue %>
       <article class="card clue-card">
-        <% if a_clue.image.present? %>
-          <img class="clue-image" src="<%= a_clue.image %>" alt="<%= a_clue.title %>">
+        <% clue_src = picture_src(a_clue.image_upload, a_clue.image) %>
+        <% if clue_src %>
+          <img class="clue-image" src="<%= clue_src %>" alt="<%= a_clue.title %>">
         <% end %>
         <div class="eyebrow"><%= a_clue.scene.title %></div>
         <h3><a href="/scenes/<%= a_clue.scene_id %>?clue=<%= a_clue.id %>"><%= a_clue.title %></a></h3>

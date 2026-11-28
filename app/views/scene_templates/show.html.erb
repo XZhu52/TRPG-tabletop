@@ -36,15 +36,20 @@
 
 <div data-live-scene-id="<%= @the_scene.id %>" data-live-was-current="<%= @the_campaign.current_scene_id == @the_scene.id %>" hidden></div>
 
-<div data-controller="scene-map" data-scene-map-editable-value="<%= @is_keeper %>" data-scene-map-selected-value="<%= @selected_clue_id %>">
+<div data-controller="scene-map tokens"
+  data-scene-map-editable-value="<%= @is_keeper %>"
+  data-scene-map-selected-value="<%= @selected_clue_id %>"
+  data-tokens-scene-id-value="<%= @the_scene.id %>"
+  data-tokens-url-value="/scenes/<%= @the_scene.id %>/tokens">
   <div class="grid grid-main-side">
     <section class="stack">
       <div class="card map-card">
-        <div class="map<%= " editable" if @is_keeper %>" data-scene-map-target="surface" data-action="click->scene-map#place">
-          <% if @the_scene.map_image.present? %>
-            <img src="<%= @the_scene.map_image %>" alt="Map of <%= @the_scene.title %>" draggable="false">
+        <div class="map<%= " editable" if @is_keeper %>" data-scene-map-target="surface" data-tokens-target="surface" data-action="click->scene-map#place">
+          <% map_src = picture_src(@the_scene.map_upload, @the_scene.map_image) %>
+          <% if map_src %>
+            <img src="<%= map_src %>" alt="Map of <%= @the_scene.title %>" draggable="false">
           <% else %>
-            <div class="map-placeholder"><span><%= @is_keeper ? "No map image yet. You can still click to place clues, or add an image URL in Edit scene." : "No map for this scene." %></span></div>
+            <div class="map-placeholder"><span><%= @is_keeper ? "No map image yet. You can still click to place clues, or upload a map in Edit scene." : "No map for this scene." %></span></div>
           <% end %>
 
           <% @clues.each_with_index do |a_clue, index| %>
@@ -60,13 +65,28 @@
           <% if @is_keeper %>
             <span class="pin ghost" data-scene-map-target="ghost" hidden>+</span>
           <% end %>
+
+          <% @investigators_at_table.each do |an_investigator| %>
+            <% if @tokens_by_member[an_investigator.id] %>
+              <%= render({ :partial => "shared/token", :locals => { :member => an_investigator, :token => @tokens_by_member[an_investigator.id], :draggable => @is_keeper || an_investigator.id == @my_seat.id } }) %>
+            <% end %>
+          <% end %>
+        </div>
+
+        <div class="token-tray" data-tokens-target="tray">
+          <span class="small faint token-tray-label">Off the map</span>
+          <% @investigators_at_table.each do |an_investigator| %>
+            <% if !@tokens_by_member[an_investigator.id] %>
+              <%= render({ :partial => "shared/token", :locals => { :member => an_investigator, :token => nil, :draggable => @is_keeper || an_investigator.id == @my_seat.id } }) %>
+            <% end %>
+          <% end %>
         </div>
 
         <p class="small faint map-hint">
           <% if @is_keeper %>
-            Click anywhere on the map to place a new clue. Dashed pins are hidden from every player.
+            Click anywhere on the map to place a new clue. Dashed pins are hidden from every player. Drag any investigator's token to move them.
           <% else %>
-            Click a pin to read what you've found here.
+            Click a pin to read what you've found here. Drag your token onto the map to show where you are.
           <% end %>
         </p>
       </div>
@@ -81,7 +101,7 @@
         <div class="card">
           <details class="disclosure" style="border:0; margin:0; padding:0" data-scene-map-target="newForm">
             <summary>New clue</summary>
-            <form action="/scenes/<%= @the_scene.id %>/insert_clue" method="post">
+            <form action="/scenes/<%= @the_scene.id %>/insert_clue" method="post" enctype="multipart/form-data">
               <div>
                 <label for="new_clue_title">Title</label>
                 <input type="text" id="new_clue_title" name="title_param" placeholder="Torn train ticket" required data-scene-map-target="newTitle">
@@ -90,9 +110,15 @@
                 <label for="new_clue_description">What the investigators learn</label>
                 <textarea id="new_clue_description" name="description_param" rows="3"></textarea>
               </div>
-              <div>
-                <label for="new_clue_image">Image URL (optional)</label>
-                <input type="url" id="new_clue_image" name="image_param" placeholder="https://…">
+              <div class="grid grid-2" style="gap:0.75rem">
+                <div class="field">
+                  <label for="new_clue_upload">Handout image (optional)</label>
+                  <input type="file" id="new_clue_upload" name="image_upload_param" accept="image/png,image/jpeg,image/gif,image/webp">
+                </div>
+                <div class="field">
+                  <label for="new_clue_image">…or image URL</label>
+                  <input type="url" id="new_clue_image" name="image_param" placeholder="https://…">
+                </div>
               </div>
               <div class="grid grid-2" style="gap:0.75rem">
                 <div class="field">
@@ -117,7 +143,7 @@
         <div class="card">
           <details class="disclosure" style="border:0; margin:0; padding:0">
             <summary>Edit scene</summary>
-            <form action="/modify_scene/<%= @the_scene.id %>" method="post">
+            <form action="/modify_scene/<%= @the_scene.id %>" method="post" enctype="multipart/form-data">
               <div>
                 <label for="scene_title">Title</label>
                 <input type="text" id="scene_title" name="title_param" value="<%= @the_scene.title %>" required>
@@ -127,7 +153,17 @@
                 <textarea id="scene_description" name="description_param" rows="3"><%= @the_scene.description %></textarea>
               </div>
               <div>
-                <label for="scene_map">Map image URL</label>
+                <label for="scene_map_upload">Upload a map</label>
+                <input type="file" id="scene_map_upload" name="map_upload_param" accept="image/png,image/jpeg,image/gif,image/webp">
+                <% if @the_scene.map_upload.attached? %>
+                  <div class="check" style="margin-top:0.4rem">
+                    <input type="checkbox" id="scene_map_remove" name="remove_map_upload_param" value="1">
+                    <label for="scene_map_remove">Remove uploaded map</label>
+                  </div>
+                <% end %>
+              </div>
+              <div>
+                <label for="scene_map">…or map image URL</label>
                 <input type="url" id="scene_map" name="map_image_param" value="<%= @the_scene.map_image %>" placeholder="https://…">
               </div>
               <div class="row">
@@ -156,8 +192,9 @@
           <div data-scene-map-target="detail" data-clue-id="<%= a_clue.id %>" hidden>
             <div class="eyebrow">Clue <%= index + 1 %> · <%= @the_scene.title %></div>
             <h2><%= a_clue.title %></h2>
-            <% if a_clue.image.present? %>
-              <img class="clue-image" src="<%= a_clue.image %>" alt="<%= a_clue.title %>">
+            <% clue_src = picture_src(a_clue.image_upload, a_clue.image) %>
+            <% if clue_src %>
+              <a href="<%= clue_src %>" target="_blank" rel="noopener"><img class="clue-image" src="<%= clue_src %>" alt="<%= a_clue.title %>"></a>
             <% end %>
             <% if a_clue.description.present? %>
               <p class="handout"><%= a_clue.description %></p>
@@ -186,7 +223,7 @@
 
               <details class="disclosure">
                 <summary>Edit clue</summary>
-                <form action="/modify_clue/<%= a_clue.id %>" method="post">
+                <form action="/modify_clue/<%= a_clue.id %>" method="post" enctype="multipart/form-data">
                   <div>
                     <label for="clue_<%= a_clue.id %>_title">Title</label>
                     <input type="text" id="clue_<%= a_clue.id %>_title" name="title_param" value="<%= a_clue.title %>" required>
@@ -196,7 +233,17 @@
                     <textarea id="clue_<%= a_clue.id %>_description" name="description_param" rows="3"><%= a_clue.description %></textarea>
                   </div>
                   <div>
-                    <label for="clue_<%= a_clue.id %>_image">Image URL</label>
+                    <label for="clue_<%= a_clue.id %>_upload">Upload a handout image</label>
+                    <input type="file" id="clue_<%= a_clue.id %>_upload" name="image_upload_param" accept="image/png,image/jpeg,image/gif,image/webp">
+                    <% if a_clue.image_upload.attached? %>
+                      <div class="check" style="margin-top:0.4rem">
+                        <input type="checkbox" id="clue_<%= a_clue.id %>_remove" name="remove_image_upload_param" value="1">
+                        <label for="clue_<%= a_clue.id %>_remove">Remove uploaded image</label>
+                      </div>
+                    <% end %>
+                  </div>
+                  <div>
+                    <label for="clue_<%= a_clue.id %>_image">…or image URL</label>
                     <input type="url" id="clue_<%= a_clue.id %>_image" name="image_param" value="<%= a_clue.image %>">
                   </div>
                   <div class="grid grid-2" style="gap:0.75rem">

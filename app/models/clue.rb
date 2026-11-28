@@ -13,6 +13,12 @@
 #  scene_id    :integer
 #
 class Clue < ApplicationRecord
+  include ImageUpload
+
+  # A handout image can be an uploaded file or a link (image). The upload wins if both exist.
+  has_one_attached(:image_upload)
+  validates_image_upload(:image_upload)
+
   belongs_to(:scene, :class_name => "Scene", :foreign_key => "scene_id", :required => true)
 
   has_many(:clue_reveals, :class_name => "ClueReveal", :foreign_key => "clue_id", :dependent => :destroy)

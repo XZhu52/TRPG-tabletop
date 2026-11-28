@@ -1,0 +1,11 @@
+<%# locals: (member:, token:, draggable:) %>
+<div class="token<%= " movable" if draggable %>"
+  id="token_<%= member.id %>"
+  data-tokens-target="token"
+  data-member-id="<%= member.id %>"
+  data-draggable="<%= draggable %>"
+  title="<%= member.character_name %><%= " — drag to move" if draggable %>"
+  <% if token %>style="left: <%= token.x_percent %>%; top: <%= token.y_percent %>%"<% end %>>
+  <%= avatar_for(member) %>
+  <span class="token-name"><%= member.character_name %></span>
+</div>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+<defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#3a3026" stroke-width="1"/></pattern>
+<radialGradient id="v" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#2b241c"/><stop offset="1" stop-color="#14110d"/></radialGradient></defs>
+<rect width="1200" height="800" fill="url(#v)"/><rect width="1200" height="800" fill="url(#g)" opacity=".55"/>
+<rect x="80" y="80" width="700" height="420" fill="#241d16" stroke="#c9a464" stroke-width="5" rx="4"/>
+<text x="430.0" y="290.0" fill="#d9c49a" font-family="Georgia, serif" font-size="26" text-anchor="middle" dominant-baseline="middle" opacity=".85">Tea Room</text>
+<rect x="800" y="80" width="320" height="260" fill="#2c241b" stroke="#c9a464" stroke-width="5" rx="4"/>
+<text x="960.0" y="210.0" fill="#d9c49a" font-family="Georgia, serif" font-size="26" text-anchor="middle" dominant-baseline="middle" opacity=".85">Kitchen</text>
+<rect x="800" y="360" width="320" height="140" fill="#241d16" stroke="#c9a464" stroke-width="5" rx="4"/>
+<text x="960.0" y="430.0" fill="#d9c49a" font-family="Georgia, serif" font-size="26" text-anchor="middle" dominant-baseline="middle" opacity=".85">Pantry</text>
+<rect x="80" y="520" width="1040" height="180" fill="#2c241b" stroke="#c9a464" stroke-width="5" rx="4"/>
+<text x="600.0" y="610.0" fill="#d9c49a" font-family="Georgia, serif" font-size="26" text-anchor="middle" dominant-baseline="middle" opacity=".85">Lantern Street (shutters closed)</text>
+<rect x="120" y="160" width="70" height="70" rx="35" fill="#3a2e22" stroke="#7d6a48" stroke-width="2"/><rect x="250" y="320" width="70" height="70" rx="35" fill="#3a2e22" stroke="#7d6a48" stroke-width="2"/><rect x="380" y="160" width="70" height="70" rx="35" fill="#3a2e22" stroke="#7d6a48" stroke-width="2"/><rect x="510" y="320" width="70" height="70" rx="35" fill="#3a2e22" stroke="#7d6a48" stroke-width="2"/><rect x="640" y="160" width="70" height="70" rx="35" fill="#3a2e22" stroke="#7d6a48" stroke-width="2"/>
+<text x="40" y="764" fill="#e8d6ad" font-family="Georgia, serif" font-size="40" font-style="italic">Tea House — Lantern Street</text>
+<g transform="translate(1110,710)" stroke="#c9a464" fill="none" stroke-width="2" opacity=".8"><circle r="34"/><path d="M0-44V44M-44 0H44"/><text y="-50" fill="#c9a464" stroke="none" font-family="Georgia" font-size="18" text-anchor="middle">N</text></g>
+</svg>

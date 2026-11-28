@@ -59,7 +59,7 @@
       <% if @is_keeper %>
         <details class="disclosure"<%= " open" if @scenes.empty? %>>
           <summary>Add a scene</summary>
-          <form action="/campaigns/<%= @the_campaign.id %>/insert_scene" method="post">
+          <form action="/campaigns/<%= @the_campaign.id %>/insert_scene" method="post" enctype="multipart/form-data">
             <div>
               <label for="new_scene_title">Title</label>
               <input type="text" id="new_scene_title" name="title_param" placeholder="Hotel Lobby" required>
@@ -68,9 +68,15 @@
               <label for="new_scene_description">Description</label>
               <textarea id="new_scene_description" name="description_param" rows="3" placeholder="What the investigators see when they arrive"></textarea>
             </div>
-            <div>
-              <label for="new_scene_map">Map image URL</label>
-              <input type="url" id="new_scene_map" name="map_image_param" placeholder="https://…">
+            <div class="grid grid-2" style="gap:0.75rem">
+              <div class="field">
+                <label for="new_scene_upload">Upload a map</label>
+                <input type="file" id="new_scene_upload" name="map_upload_param" accept="image/png,image/jpeg,image/gif,image/webp">
+              </div>
+              <div class="field">
+                <label for="new_scene_map">…or map image URL</label>
+                <input type="url" id="new_scene_map" name="map_image_param" placeholder="https://…">
+              </div>
             </div>
             <button type="submit">Add scene</button>
           </form>
@@ -100,7 +106,7 @@
       <ul class="list">
         <% @seats.each do |a_seat| %>
           <li>
-            <span class="avatar"><%= (a_seat.role == "keeper" ? a_seat.user.display_name : a_seat.character_name).first %></span>
+            <%= avatar_for(a_seat) %>
             <div>
               <% if a_seat.role == "keeper" %>
                 <div><%= a_seat.user.display_name %></div>
@@ -121,24 +127,40 @@
 
     <%= render({ :partial => "shared/clue_panel", :locals => { :panel => @clue_panel, :is_keeper => @is_keeper, :campaign => @the_campaign, :limit => 6 } }) %>
 
-    <% if !@is_keeper %>
-      <div class="card">
-        <details class="disclosure" style="border:0; margin:0; padding:0">
-          <summary>Your seat</summary>
-          <form action="/modify_member/<%= @my_seat.id %>" method="post">
+    <div class="card">
+      <details class="disclosure" style="border:0; margin:0; padding:0">
+        <summary>Your seat</summary>
+        <form action="/modify_member/<%= @my_seat.id %>" method="post" enctype="multipart/form-data">
+          <div class="row" style="margin-bottom:0.9rem">
+            <%= avatar_for(@my_seat, "lg") %>
+            <div class="small faint">Your portrait appears at the table, in chat, and on your token.</div>
+          </div>
+          <% if !@is_keeper %>
             <div>
               <label for="seat_name">Investigator name</label>
               <input type="text" id="seat_name" name="character_name_param" value="<%= @my_seat.character_name %>" required>
             </div>
-            <div class="row">
-              <button class="btn-sm" type="submit">Save</button>
-              <span class="spacer"></span>
+          <% end %>
+          <div>
+            <label for="seat_avatar">Portrait</label>
+            <input type="file" id="seat_avatar" name="avatar_param" accept="image/png,image/jpeg,image/gif,image/webp">
+            <% if @my_seat.avatar.attached? %>
+              <div class="check" style="margin-top:0.4rem">
+                <input type="checkbox" id="seat_avatar_remove" name="remove_avatar_param" value="1">
+                <label for="seat_avatar_remove">Remove portrait</label>
+              </div>
+            <% end %>
+          </div>
+          <div class="row">
+            <button class="btn-sm" type="submit">Save</button>
+            <span class="spacer"></span>
+            <% if !@is_keeper %>
               <a class="btn btn-danger btn-sm" href="/delete_member/<%= @my_seat.id %>" onclick="return confirm('Leave this campaign? Your found clues will be lost.')">Leave campaign</a>
-            </div>
-          </form>
-        </details>
-      </div>
-    <% end %>
+            <% end %>
+          </div>
+        </form>
+      </details>
+    </div>
 
     <% if @is_keeper %>
       <div class="card">

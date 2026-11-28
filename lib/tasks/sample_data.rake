@@ -7,6 +7,7 @@ task({ :sample_data => :environment }) do
   puts "Deleting existing data..."
 
   # Delete in reverse dependency order so no row points at a deleted row
+  Token.delete_all
   DiceRoll.delete_all
   Message.delete_all
   ClueReveal.delete_all
@@ -18,7 +19,7 @@ task({ :sample_data => :environment }) do
   User.delete_all
 
   # Start ids at 1 again so URLs like /campaigns/1 are predictable
-  ["users", "campaigns", "members", "scenes", "clues", "clue_reveals", "messages", "dice_rolls"].each do |table|
+  ["users", "campaigns", "members", "scenes", "clues", "clue_reveals", "messages", "dice_rolls", "tokens"].each do |table|
     ActiveRecord::Base.connection.reset_pk_sequence!(table)
   end
 
@@ -58,22 +59,22 @@ task({ :sample_data => :environment }) do
   hotel = lantern.scenes.create!({
     :title => "Hotel Lobby",
     :description => "The Miskatonic Arms. Brass fixtures, a sleepy desk clerk, and a guest register nobody has bothered to lock away.",
-    :map_image => placeholder_image.call("Hotel Lobby"),
+    :map_image => "/sample/hotel-lobby.svg",
   })
   tea_house = lantern.scenes.create!({
     :title => "Tea House",
     :description => "A narrow tea house on Lantern Street. The owner keeps the shutters closed even at noon.",
-    :map_image => placeholder_image.call("Tea House"),
+    :map_image => "/sample/tea-house.svg",
   })
   plant = lantern.scenes.create!({
     :title => "Power Plant",
     :description => "The new municipal power plant hums on the river bank. A side door hangs open on one hinge.",
-    :map_image => placeholder_image.call("Power Plant"),
+    :map_image => "/sample/power-plant.svg",
   })
   library = lantern.scenes.create!({
     :title => "Town Library",
     :description => "The reading room smells of dust and lamp oil. The newspaper archive is in the basement.",
-    :map_image => placeholder_image.call("Town Library"),
+    :map_image => "/sample/town-library.svg",
   })
 
   # [scene, title, description, image (or nil), x %, y %, revealed to]
@@ -99,6 +100,11 @@ task({ :sample_data => :environment }) do
 
   # Non-linear play: the group is back at the plant for a secret night visit
   lantern.update!({ :current_scene => plant })
+
+  # Where everyone is standing
+  Token.create!({ :scene => plant, :member => harvey, :x_percent => 22, :y_percent => 30 })
+  Token.create!({ :scene => plant, :member => rose, :x_percent => 30, :y_percent => 36 })
+  Token.create!({ :scene => hotel, :member => tom, :x_percent => 40, :y_percent => 50 })
 
   # ---------------------------------------------------------------- Table talk
   keeper_seat = lantern.keeper_seat
@@ -144,8 +150,8 @@ task({ :sample_data => :environment }) do
   })
   # Bob plays in both campaigns, with a different character in each
   harbor.members.create!({ :user => users.fetch("Bob"), :character_name => "Edith Marsh", :role => "investigator" })
-  harbor.scenes.create!({ :title => "Lighthouse", :description => "The lamp room at the top of 112 iron steps.", :map_image => placeholder_image.call("Lighthouse") })
+  harbor.scenes.create!({ :title => "Lighthouse", :description => "The lamp room at the top of 112 iron steps.", :map_image => "/sample/lighthouse.svg" })
 
-  puts "Created #{User.count} users, #{Campaign.count} campaigns, #{Member.count} members, #{Scene.count} scenes, #{Clue.count} clues, #{ClueReveal.count} clue reveals, #{Message.count} messages."
+  puts "Created #{User.count} users, #{Campaign.count} campaigns, #{Member.count} members, #{Scene.count} scenes, #{Clue.count} clues, #{ClueReveal.count} clue reveals, #{Message.count} messages, #{Token.count} tokens."
   puts "Sign in as alice@example.com (Keeper) or bob@example.com (player); password: password"
 end

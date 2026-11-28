@@ -86,6 +86,12 @@ class CluesController < ApplicationController
     the_clue.title = params.fetch("title_param")
     the_clue.description = params.fetch("description_param", "")
     the_clue.image = params.fetch("image_param", "").strip.presence
+
+    if params.fetch("remove_image_upload_param", "0") == "1"
+      the_clue.image_upload.purge_later
+    elsif params[:image_upload_param].present?
+      the_clue.image_upload.attach(params.fetch("image_upload_param"))
+    end
     the_clue.x_percent = params.fetch("x_percent_param")
     the_clue.y_percent = params.fetch("y_percent_param")
   end

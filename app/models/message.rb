@@ -49,7 +49,7 @@ class Message < ApplicationRecord
   end
 
   def self.recent_for(campaign, count = 60)
-    return campaign.messages.includes(:dice_roll, :member).order({ :created_at => :desc }).limit(count).to_a.reverse
+    return campaign.messages.includes(:dice_roll, { :member => [:user, { :avatar_attachment => :blob }] }).order({ :created_at => :desc }).limit(count).to_a.reverse
   end
 
   def speaker_name
