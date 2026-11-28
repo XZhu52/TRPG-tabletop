@@ -24,11 +24,8 @@
 
   <body>
     <nav>
-      <a href="/campaigns">Campaigns</a> ·
-      <a href="/members">Members</a> ·
-      <a href="/scenes">Scenes</a> ·
-      <a href="/clues">Clues</a> ·
-      <a href="/clue_reveals">Clue reveals</a> |
+      <a href="/campaigns">My campaigns</a> ·
+      <a href="/join">Join a campaign</a> |
       <% if @current_user.present? %>
         Signed in as <%= @current_user.display_name %> (user #<%= @current_user.id %>) ·
         <a href="/edit_user_profile">Profile</a> ·

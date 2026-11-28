@@ -1,140 +1,139 @@
 <nav aria-label="breadcrumb">
   <ul>
-    <li><a href="/campaigns">Campaigns</a></li>
-    <li>Campaign #<%= @the_campaign.id %></li>
+    <li><a href="/campaigns">My campaigns</a></li>
+    <li><%= @the_campaign.title %></li>
   </ul>
 </nav>
 
 <div class="card">
   <header>
     <h1>
-      Campaign #<%= @the_campaign.id %> details
+      <%= @the_campaign.title %>
     </h1>
+    <p>
+      <%= @the_campaign.status.humanize %> · Keeper: <%= @the_campaign.keeper.display_name %>
+      <% if @my_seat.role == "investigator" %>
+        · You play <strong><%= @my_seat.character_name %></strong>
+      <% end %>
+    </p>
   </header>
 
-  <dl>
-    <dt>
-      Title
-    </dt>
-    <dd>
-      <%= @the_campaign.title %>
-    </dd>
-
-    <dt>
-      Description
-    </dt>
-    <dd>
+  <% if @the_campaign.description.present? %>
+    <p>
       <%= @the_campaign.description %>
-    </dd>
+    </p>
+  <% end %>
 
-    <dt>
-      Status
-    </dt>
-    <dd>
-      <%= @the_campaign.status %>
-    </dd>
-
-    <dt>
-      Invite code
-    </dt>
-    <dd>
-      <%= @the_campaign.invite_code %>
-    </dd>
-
-    <dt>
-      Keeper
-    </dt>
-    <dd>
-      <%= @the_campaign.keeper_id %>
-    </dd>
-
-    <dt>
-      Current scene
-    </dt>
-    <dd>
-      <%= @the_campaign.current_scene_id %>
-    </dd>
-
-    <dt>
-      Created at
-    </dt>
-    <dd>
-      <%= time_ago_in_words(@the_campaign.created_at) %> ago
-    </dd>
-
-    <dt>
-      Updated at
-    </dt>
-    <dd>
-      <%= time_ago_in_words(@the_campaign.updated_at) %> ago
-    </dd>
-  </dl>
-
-  <p>
-    <a href="/delete_campaign/<%= @the_campaign.id %>" class="btn btn-outline">
-      Delete campaign
-    </a>
-  </p>
+  <% if @is_keeper %>
+    <p>
+      Invite code: <strong><%= @the_campaign.invite_code %></strong>
+      (players enter it at <a href="/join">/join</a>)
+    </p>
+  <% end %>
 </div>
 
 <div class="card">
   <header>
     <h2>
-      Edit campaign
+      Scenes
     </h2>
   </header>
 
-  <form action="/modify_campaign/<%= @the_campaign.id %>" method="post">
-    <div>
-      <label for="title_field">
-        Title
-      </label>
-
-      <input type="text" id="title_field" name="title_param" value="<%= @the_campaign.title %>">
-    </div>
-
-    <div>
-      <label for="description_field">
-        Description
-      </label>
-
-      <textarea id="description_field" name="description_param"><%= @the_campaign.description %></textarea>
-    </div>
-
-    <div>
-      <label for="status_field">
-        Status
-      </label>
-
-      <input type="text" id="status_field" name="status_param" value="<%= @the_campaign.status %>">
-    </div>
-
-    <div>
-      <label for="invite_code_field">
-        Invite code
-      </label>
-
-      <input type="text" id="invite_code_field" name="invite_code_param" value="<%= @the_campaign.invite_code %>">
-    </div>
-
-    <div>
-      <label for="keeper_id_field">
-        Keeper
-      </label>
-
-      <input type="number" id="keeper_id_field" name="keeper_id_param" value="<%= @the_campaign.keeper_id %>">
-    </div>
-
-    <div>
-      <label for="current_scene_id_field">
-        Current scene
-      </label>
-
-      <input type="number" id="current_scene_id_field" name="current_scene_id_param" value="<%= @the_campaign.current_scene_id %>">
-    </div>
-
-    <button type="submit">
-      Update campaign
-    </button>
-  </form>
+  <% if @scenes.empty? %>
+    <p>
+      No scenes yet.
+    </p>
+  <% else %>
+    <ul>
+      <% @scenes.each do |a_scene| %>
+        <li>
+          <a href="/scenes/<%= a_scene.id %>"><%= a_scene.title %></a>
+          <% if a_scene.id == @the_campaign.current_scene_id %>
+            <strong>(current scene)</strong>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
 </div>
+
+<div class="card">
+  <header>
+    <h2>
+      Table
+    </h2>
+  </header>
+
+  <ul>
+    <% @seats.each do |a_seat| %>
+      <li>
+        <% if a_seat.role == "keeper" %>
+          <%= a_seat.user.display_name %> (Keeper)
+        <% else %>
+          <%= a_seat.character_name %> (played by <%= a_seat.user.display_name %>)
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</div>
+
+<% if @is_keeper %>
+  <div class="card">
+    <header>
+      <h2>
+        Edit campaign
+      </h2>
+    </header>
+
+    <form action="/modify_campaign/<%= @the_campaign.id %>" method="post">
+      <div>
+        <label for="title_field">
+          Title
+        </label>
+
+        <input type="text" id="title_field" name="title_param" value="<%= @the_campaign.title %>">
+      </div>
+
+      <div>
+        <label for="description_field">
+          Description
+        </label>
+
+        <textarea id="description_field" name="description_param" rows="3"><%= @the_campaign.description %></textarea>
+      </div>
+
+      <div>
+        <label for="status_field">
+          Status
+        </label>
+
+        <select id="status_field" name="status_param">
+          <% [["planning", "Planning"], ["in_play", "In play"], ["finished", "Finished"]].each do |value, label| %>
+            <option value="<%= value %>" <%= "selected" if @the_campaign.status == value %>><%= label %></option>
+          <% end %>
+        </select>
+      </div>
+
+      <div>
+        <label for="current_scene_id_field">
+          Current scene
+        </label>
+
+        <select id="current_scene_id_field" name="current_scene_id_param">
+          <option value="">None</option>
+          <% @scenes.each do |a_scene| %>
+            <option value="<%= a_scene.id %>" <%= "selected" if @the_campaign.current_scene_id == a_scene.id %>><%= a_scene.title %></option>
+          <% end %>
+        </select>
+      </div>
+
+      <button type="submit">
+        Update campaign
+      </button>
+    </form>
+
+    <p>
+      <a href="/delete_campaign/<%= @the_campaign.id %>" data-turbo-confirm="Delete this campaign and all its scenes and clues?">Delete campaign</a>
+    </p>
+  </div>
+<% end %>

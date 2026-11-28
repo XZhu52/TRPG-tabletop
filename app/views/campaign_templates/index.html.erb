@@ -1,27 +1,57 @@
 <div class="card">
   <header>
     <h1>
-      List of all campaigns
+      My campaigns
     </h1>
   </header>
 
-  <ul>
-    <% @list_of_campaigns.each do |a_campaign| %>
-      <li>
-        <a href="/campaigns/<%= a_campaign.id %>">
-          Campaign #<%= a_campaign.id %>
-        </a>
-      </li>
-    <% end %>
-  </ul>
+  <% if @my_seats.empty? %>
+    <p>
+      You haven't joined any campaigns yet. Create one below, or ask your Keeper for an invite code.
+    </p>
+  <% else %>
+    <table>
+      <tr>
+        <th>Campaign</th>
+        <th>Status</th>
+        <th>You play as</th>
+      </tr>
+
+      <% @my_seats.each do |seat| %>
+        <tr>
+          <td>
+            <a href="/campaigns/<%= seat.campaign.id %>"><%= seat.campaign.title %></a>
+          </td>
+          <td>
+            <%= seat.campaign.status.humanize %>
+          </td>
+          <td>
+            <% if seat.role == "keeper" %>
+              Keeper
+            <% else %>
+              <%= seat.character_name %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </table>
+  <% end %>
+
+  <p>
+    <a href="/join">Join a campaign with an invite code</a>
+  </p>
 </div>
 
 <div class="card">
   <header>
     <h2>
-      Add a new campaign
+      Start a new campaign
     </h2>
   </header>
+
+  <p>
+    You'll be the Keeper. An invite code for your players is created automatically.
+  </p>
 
   <form action="/insert_campaign" method="post">
     <div>
@@ -38,38 +68,6 @@
       </label>
 
       <textarea id="description_field" name="description_param" rows="3"></textarea>
-    </div>
-
-    <div>
-      <label for="status_field">
-        Status
-      </label>
-
-      <input type="text" id="status_field" name="status_param">
-    </div>
-
-    <div>
-      <label for="invite_code_field">
-        Invite code
-      </label>
-
-      <input type="text" id="invite_code_field" name="invite_code_param">
-    </div>
-
-    <div>
-      <label for="keeper_id_field">
-        Keeper
-      </label>
-
-      <input type="number" id="keeper_id_field" name="keeper_id_param">
-    </div>
-
-    <div>
-      <label for="current_scene_id_field">
-        Current scene
-      </label>
-
-      <input type="number" id="current_scene_id_field" name="current_scene_id_param">
     </div>
 
     <button type="submit">

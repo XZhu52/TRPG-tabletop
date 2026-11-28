@@ -1,0 +1,33 @@
+<div class="card">
+  <header>
+    <h1>
+      Join a campaign
+    </h1>
+  </header>
+
+  <p>
+    Ask your Keeper for the campaign's invite code.
+  </p>
+
+  <form action="/join" method="post">
+    <div>
+      <label for="invite_code_field">
+        Invite code
+      </label>
+
+      <input type="text" id="invite_code_field" name="invite_code_param" placeholder="e.g. LANTERN" required>
+    </div>
+
+    <div>
+      <label for="character_name_field">
+        Character name
+      </label>
+
+      <input type="text" id="character_name_field" name="character_name_param" placeholder="e.g. Harvey Walters" required>
+    </div>
+
+    <button type="submit">
+      Join campaign
+    </button>
+  </form>
+</div>
