@@ -41,9 +41,13 @@
 <div class="card">
   <header>
     <h2>
-      Add a new campaign
+      Start a new campaign
     </h2>
   </header>
+
+  <p>
+    You'll be the Keeper. An invite code for your players is created automatically.
+  </p>
 
   <form action="/insert_campaign" method="post">
     <div>
@@ -60,38 +64,6 @@
       </label>
 
       <textarea id="description_field" name="description_param" rows="3"></textarea>
-    </div>
-
-    <div>
-      <label for="status_field">
-        Status
-      </label>
-
-      <input type="text" id="status_field" name="status_param">
-    </div>
-
-    <div>
-      <label for="invite_code_field">
-        Invite code
-      </label>
-
-      <input type="text" id="invite_code_field" name="invite_code_param">
-    </div>
-
-    <div>
-      <label for="keeper_id_field">
-        Keeper
-      </label>
-
-      <input type="number" id="keeper_id_field" name="keeper_id_param">
-    </div>
-
-    <div>
-      <label for="current_scene_id_field">
-        Current scene
-      </label>
-
-      <input type="number" id="current_scene_id_field" name="current_scene_id_param">
     </div>
 
     <button type="submit">

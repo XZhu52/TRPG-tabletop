@@ -20,14 +20,12 @@ class CampaignsController < ApplicationController
     the_campaign = Campaign.new
     the_campaign.title = params.fetch("title_param")
     the_campaign.description = params.fetch("description_param")
-    the_campaign.status = params.fetch("status_param")
-    the_campaign.invite_code = params.fetch("invite_code_param")
-    the_campaign.keeper_id = params.fetch("keeper_id_param")
-    the_campaign.current_scene_id = params.fetch("current_scene_id_param")
+    # Whoever creates the campaign is its Keeper; status and invite code get defaults
+    the_campaign.keeper_id = @current_user.id
 
     if the_campaign.valid?
       the_campaign.save
-      redirect_to("/campaigns", { :notice => "Campaign created successfully." })
+      redirect_to("/campaigns/#{the_campaign.id}", { :notice => "Campaign created. Share the invite code #{the_campaign.invite_code} with your players." })
     else
       redirect_to("/campaigns", { :alert => the_campaign.errors.full_messages.to_sentence })
     end

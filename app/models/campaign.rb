@@ -29,9 +29,23 @@ class Campaign < ApplicationRecord
   validate(:current_scene_belongs_to_this_campaign)
   validate(:keeper_cannot_change, { :on => :update })
 
+  before_validation(:set_defaults, { :on => :create })
+
   # keeper_id is the one source of truth for who runs the campaign;
   # their Keeper seat is created automatically.
   after_create(:create_keeper_seat)
+
+  # Six letters/digits, skipping look-alikes (0/O, 1/I/L)
+  def self.generate_invite_code
+    alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789".chars
+
+    loop do
+      code = Array.new(6) { alphabet.sample }.join
+      if Campaign.where({ :invite_code => code }).none?
+        return code
+      end
+    end
+  end
 
   def keeper_seat
     return self.members.where({ :role => "keeper" }).first
@@ -52,6 +66,16 @@ class Campaign < ApplicationRecord
   def keeper_cannot_change
     if self.keeper_id_changed?
       self.errors.add(:keeper, "can't be changed after the campaign is created")
+    end
+  end
+
+  def set_defaults
+    if self.status.blank?
+      self.status = "planning"
+    end
+
+    if self.invite_code.blank?
+      self.invite_code = Campaign.generate_invite_code
     end
   end
 
