@@ -1,8 +1,7 @@
 class CampaignsController < ApplicationController
   def index
-    matching_campaigns = Campaign.all
-
-    @list_of_campaigns = matching_campaigns.order({ :created_at => :desc })
+    # Only campaigns I run or have joined (the keeper has a seat too)
+    @my_seats = @current_user.members.includes(:campaign).order({ :created_at => :desc })
 
     render({ :template => "campaign_templates/index" })
   end

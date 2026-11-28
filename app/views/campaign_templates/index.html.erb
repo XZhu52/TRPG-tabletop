@@ -1,19 +1,41 @@
 <div class="card">
   <header>
     <h1>
-      List of all campaigns
+      My campaigns
     </h1>
   </header>
 
-  <ul>
-    <% @list_of_campaigns.each do |a_campaign| %>
-      <li>
-        <a href="/campaigns/<%= a_campaign.id %>">
-          Campaign #<%= a_campaign.id %>
-        </a>
-      </li>
-    <% end %>
-  </ul>
+  <% if @my_seats.empty? %>
+    <p>
+      You haven't joined any campaigns yet. Create one below, or ask your Keeper for an invite code.
+    </p>
+  <% else %>
+    <table>
+      <tr>
+        <th>Campaign</th>
+        <th>Status</th>
+        <th>You play as</th>
+      </tr>
+
+      <% @my_seats.each do |seat| %>
+        <tr>
+          <td>
+            <a href="/campaigns/<%= seat.campaign.id %>"><%= seat.campaign.title %></a>
+          </td>
+          <td>
+            <%= seat.campaign.status.humanize %>
+          </td>
+          <td>
+            <% if seat.role == "keeper" %>
+              Keeper
+            <% else %>
+              <%= seat.character_name %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </table>
+  <% end %>
 </div>
 
 <div class="card">
