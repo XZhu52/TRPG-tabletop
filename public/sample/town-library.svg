@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+<defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#3a3026" stroke-width="1"/></pattern>
+<radialGradient id="v" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#2b241c"/><stop offset="1" stop-color="#14110d"/></radialGradient></defs>
+<rect width="1200" height="800" fill="url(#v)"/><rect width="1200" height="800" fill="url(#g)" opacity=".55"/>
+<rect x="80" y="80" width="640" height="400" fill="#241d16" stroke="#c9a464" stroke-width="5" rx="4"/>
+<text x="400.0" y="280.0" fill="#d9c49a" font-family="Georgia, serif" font-size="26" text-anchor="middle" dominant-baseline="middle" opacity=".85">Reading Room</text>
+<rect x="740" y="80" width="380" height="400" fill="#2c241b" stroke="#c9a464" stroke-width="5" rx="4"/>
+<text x="930.0" y="280.0" fill="#d9c49a" font-family="Georgia, serif" font-size="26" text-anchor="middle" dominant-baseline="middle" opacity=".85">Stacks</text>
+<rect x="80" y="500" width="500" height="200" fill="#241d16" stroke="#c9a464" stroke-width="5" rx="4"/>
+<text x="330.0" y="600.0" fill="#d9c49a" font-family="Georgia, serif" font-size="26" text-anchor="middle" dominant-baseline="middle" opacity=".85">Front Hall</text>
+<rect x="600" y="500" width="520" height="200" fill="#2c241b" stroke="#c9a464" stroke-width="5" rx="4"/>
+<text x="860.0" y="600.0" fill="#d9c49a" font-family="Georgia, serif" font-size="26" text-anchor="middle" dominant-baseline="middle" opacity=".85">Stair to Newspaper Archive</text>
+<rect x="770" y="120" width="80" height="20" fill="#3a2e22"/><rect x="880" y="120" width="80" height="20" fill="#3a2e22"/><rect x="990" y="120" width="80" height="20" fill="#3a2e22"/><rect x="770" y="210" width="80" height="20" fill="#3a2e22"/><rect x="880" y="210" width="80" height="20" fill="#3a2e22"/><rect x="990" y="210" width="80" height="20" fill="#3a2e22"/><rect x="770" y="300" width="80" height="20" fill="#3a2e22"/><rect x="880" y="300" width="80" height="20" fill="#3a2e22"/><rect x="990" y="300" width="80" height="20" fill="#3a2e22"/><rect x="770" y="390" width="80" height="20" fill="#3a2e22"/><rect x="880" y="390" width="80" height="20" fill="#3a2e22"/><rect x="990" y="390" width="80" height="20" fill="#3a2e22"/>
+<text x="40" y="764" fill="#e8d6ad" font-family="Georgia, serif" font-size="40" font-style="italic">Arkham Town Library</text>
+<g transform="translate(1110,710)" stroke="#c9a464" fill="none" stroke-width="2" opacity=".8"><circle r="34"/><path d="M0-44V44M-44 0H44"/><text y="-50" fill="#c9a464" stroke="none" font-family="Georgia" font-size="18" text-anchor="middle">N</text></g>
+</svg>

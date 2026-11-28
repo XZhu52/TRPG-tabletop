@@ -17,7 +17,8 @@ export default class extends Controller {
 
   place(event) {
     if (!this.editableValue) return
-    if (event.target.closest("[data-scene-map-target='pin']")) return
+    if (event.target.closest("[data-scene-map-target='pin'], .token")) return
+    if (Date.now() - Number(this.surfaceTarget.dataset.tokenDropAt || 0) < 400) return
 
     const box = this.surfaceTarget.getBoundingClientRect()
     const x = this.clamp(((event.clientX - box.left) / box.width) * 100)

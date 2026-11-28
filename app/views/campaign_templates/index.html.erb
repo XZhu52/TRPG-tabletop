@@ -21,7 +21,8 @@
         <% @my_seats.each do |seat| %>
           <% the_campaign = seat.campaign %>
           <a class="card campaign-card" href="/campaigns/<%= the_campaign.id %>">
-            <div class="backdrop"<% if the_campaign.current_scene&.map_image.present? %> style="background-image: linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(27,24,21,0.95)), url('<%= the_campaign.current_scene.map_image %>')"<% end %>></div>
+            <% backdrop_src = the_campaign.current_scene && picture_src(the_campaign.current_scene.map_upload, the_campaign.current_scene.map_image) %>
+            <div class="backdrop"<% if backdrop_src %> style="background-image: linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(27,24,21,0.95)), url('<%= backdrop_src %>')"<% end %>></div>
             <h3><%= the_campaign.title %></h3>
             <div class="row">
               <span class="badge status-<%= the_campaign.status %>"><%= the_campaign.status.humanize %></span>

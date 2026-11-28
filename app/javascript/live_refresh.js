@@ -23,6 +23,42 @@ StreamActions.live_refresh = function () {
   scheduleRefresh()
 }
 
+// <turbo-stream action="token_move" data-scene-id data-member-id data-x data-y data-removed>
+// Moves a token on everyone's map without reloading the page.
+StreamActions.token_move = function () {
+  const sceneId = this.getAttribute("data-scene-id")
+  const memberId = this.getAttribute("data-member-id")
+  const removed = this.getAttribute("data-removed") === "true"
+  const x = this.getAttribute("data-x")
+  const y = this.getAttribute("data-y")
+
+  const board = document.querySelector(`[data-tokens-scene-id-value="${sceneId}"]`)
+  if (!board) return
+
+  const token = document.getElementById(`token_${memberId}`)
+  const surface = board.querySelector("[data-tokens-target='surface']")
+  const tray = board.querySelector("[data-tokens-target='tray']")
+
+  if (!token || !surface || !tray) {
+    scheduleRefresh()
+    return
+  }
+
+  if (token.classList.contains("dragging")) return
+
+  if (removed) {
+    token.style.left = ""
+    token.style.top = ""
+    tray.appendChild(token)
+  } else {
+    token.style.left = `${x}%`
+    token.style.top = `${y}%`
+    token.dataset.left = token.style.left
+    token.dataset.top = token.style.top
+    if (token.parentElement !== surface) surface.appendChild(token)
+  }
+}
+
 let pending = false
 
 function isEditing() {

@@ -5,7 +5,7 @@
     <div class="chat-system"><%= message.body %></div>
   <% else %>
     <div class="chat-meta">
-      <span class="chat-speaker"><%= message.speaker_name %></span>
+      <span class="chat-speaker"><%= avatar_for(message.member, "xs") if message.member %><%= message.speaker_name %></span>
       <time datetime="<%= message.created_at.iso8601 %>"><%= message.created_at.strftime("%H:%M") %></time>
     </div>
     <% if roll %>

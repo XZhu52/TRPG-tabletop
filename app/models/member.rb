@@ -11,11 +11,17 @@
 #  user_id        :integer
 #
 class Member < ApplicationRecord
+  include ImageUpload
+
+  has_one_attached(:avatar)
+  validates_image_upload(:avatar)
+
   belongs_to(:campaign, :class_name => "Campaign", :foreign_key => "campaign_id", :required => true)
   belongs_to(:user, :class_name => "User", :foreign_key => "user_id", :required => true)
 
   has_many(:clue_reveals, :class_name => "ClueReveal", :foreign_key => "member_id", :dependent => :destroy)
   has_many(:messages, :class_name => "Message", :foreign_key => "member_id", :dependent => :nullify)
+  has_many(:tokens, :class_name => "Token", :foreign_key => "member_id", :dependent => :destroy)
 
   # The Clue panel: every clue revealed to this member
   has_many(:revealed_clues, :through => :clue_reveals, :source => :clue)
@@ -24,6 +30,15 @@ class Member < ApplicationRecord
   validates(:role, { :inclusion => { :in => ["keeper", "investigator"] } })
   validates(:user_id, { :uniqueness => { :scope => :campaign_id, :message => "already has a seat in this campaign" } })
   validate(:keeper_role_matches_campaign_keeper)
+
+  # The name shown at the table: the character, or the Keeper's own name
+  def display_name
+    if self.keeper?
+      return self.user.display_name
+    else
+      return self.character_name
+    end
+  end
 
   def keeper?
     return self.role == "keeper"

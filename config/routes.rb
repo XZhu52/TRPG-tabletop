@@ -40,6 +40,12 @@ Rails.application.routes.draw do
   post("/clues/:path_id/reveal", { :controller => "clues", :action => "reveal" })
 
   #------------------------------
+  # Tokens on the map
+
+  post("/scenes/:scene_id/tokens", { :controller => "tokens", :action => "move" })
+  post("/scenes/:scene_id/tokens/remove", { :controller => "tokens", :action => "remove" })
+
+  #------------------------------
   # Chat and dice
 
   post("/campaigns/:campaign_id/messages", { :controller => "messages", :action => "create" })

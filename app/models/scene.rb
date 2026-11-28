@@ -11,6 +11,14 @@
 #  campaign_id :integer
 #
 class Scene < ApplicationRecord
+  include ImageUpload
+
+  # A map can be an uploaded file or a link (map_image). The upload wins if both exist.
+  has_one_attached(:map_upload)
+  validates_image_upload(:map_upload)
+
+  has_many(:tokens, :class_name => "Token", :foreign_key => "scene_id", :dependent => :destroy)
+
   belongs_to(:campaign, :class_name => "Campaign", :foreign_key => "campaign_id", :required => true)
 
   has_many(:clues, :class_name => "Clue", :foreign_key => "scene_id", :dependent => :destroy)

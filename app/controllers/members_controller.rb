@@ -44,7 +44,15 @@ class MembersController < ApplicationController
       return
     end
 
-    the_member.character_name = params.fetch("character_name_param")
+    if !the_member.keeper?
+      the_member.character_name = params.fetch("character_name_param", the_member.character_name)
+    end
+
+    if params.fetch("remove_avatar_param", "0") == "1"
+      the_member.avatar.purge_later
+    elsif params[:avatar_param].present?
+      the_member.avatar.attach(params.fetch("avatar_param"))
+    end
 
     if the_member.valid?
       the_member.save

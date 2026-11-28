@@ -12,7 +12,7 @@ class CampaignsController < ApplicationController
   def show
     @my_seat = @the_campaign.members.where({ :user_id => @current_user.id }).first
     @is_keeper = @the_campaign.keeper_id == @current_user.id
-    @seats = @the_campaign.members.includes(:user).order({ :role => :desc, :created_at => :asc })
+    @seats = @the_campaign.members.includes(:user, { :avatar_attachment => :blob }).order({ :role => :desc, :created_at => :asc })
     @scenes = @the_campaign.scenes.order({ :created_at => :asc })
     @clue_panel = clue_panel_for(@my_seat)
     @messages = Message.recent_for(@the_campaign)

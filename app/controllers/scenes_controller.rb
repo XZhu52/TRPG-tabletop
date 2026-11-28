@@ -14,6 +14,9 @@ class ScenesController < ApplicationController
     the_scene.title = params.fetch("title_param")
     the_scene.description = params.fetch("description_param", "")
     the_scene.map_image = params.fetch("map_image_param", "").strip.presence
+    if params[:map_upload_param].present?
+      the_scene.map_upload.attach(params.fetch("map_upload_param"))
+    end
 
     if the_scene.valid?
       the_scene.save
@@ -37,11 +40,14 @@ class ScenesController < ApplicationController
     @is_keeper = @my_seat.keeper?
     @scenes = @the_campaign.scenes.order({ :created_at => :asc })
 
+    @investigators_at_table = @the_campaign.investigators.includes({ :avatar_attachment => :blob }).order({ :created_at => :asc })
+    @tokens_by_member = @the_scene.tokens.index_by(&:member_id)
+
     if @is_keeper
-      @clues = @the_scene.clues.includes({ :clue_reveals => :member }).order({ :created_at => :asc })
+      @clues = @the_scene.clues.includes({ :clue_reveals => :member }, { :image_upload_attachment => :blob }).order({ :created_at => :asc })
       @investigators = @the_campaign.investigators.order({ :created_at => :asc })
     else
-      @clues = @my_seat.revealed_clues.where({ :scene_id => @the_scene.id }).order({ :created_at => :asc })
+      @clues = @my_seat.revealed_clues.where({ :scene_id => @the_scene.id }).includes({ :image_upload_attachment => :blob }).order({ :created_at => :asc })
     end
 
     @selected_clue_id = params.fetch("clue", nil).to_i
@@ -56,6 +62,11 @@ class ScenesController < ApplicationController
     @the_scene.title = params.fetch("title_param")
     @the_scene.description = params.fetch("description_param", "")
     @the_scene.map_image = params.fetch("map_image_param", "").strip.presence
+    if params.fetch("remove_map_upload_param", "0") == "1"
+      @the_scene.map_upload.purge_later
+    elsif params[:map_upload_param].present?
+      @the_scene.map_upload.attach(params.fetch("map_upload_param"))
+    end
 
     if @the_scene.valid?
       @the_scene.save

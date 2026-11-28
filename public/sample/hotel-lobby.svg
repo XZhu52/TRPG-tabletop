@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+<defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#3a3026" stroke-width="1"/></pattern>
+<radialGradient id="v" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#2b241c"/><stop offset="1" stop-color="#14110d"/></radialGradient></defs>
+<rect width="1200" height="800" fill="url(#v)"/><rect width="1200" height="800" fill="url(#g)" opacity=".55"/>
+<rect x="80" y="80" width="620" height="380" fill="#241d16" stroke="#c9a464" stroke-width="5" rx="4"/>
+<text x="390.0" y="270.0" fill="#d9c49a" font-family="Georgia, serif" font-size="26" text-anchor="middle" dominant-baseline="middle" opacity=".85">Lobby</text>
+<rect x="720" y="80" width="400" height="220" fill="#2c241b" stroke="#c9a464" stroke-width="5" rx="4"/>
+<text x="920.0" y="190.0" fill="#d9c49a" font-family="Georgia, serif" font-size="26" text-anchor="middle" dominant-baseline="middle" opacity=".85">Front Desk</text>
+<rect x="720" y="320" width="400" height="140" fill="#241d16" stroke="#c9a464" stroke-width="5" rx="4"/>
+<text x="920.0" y="390.0" fill="#d9c49a" font-family="Georgia, serif" font-size="26" text-anchor="middle" dominant-baseline="middle" opacity=".85">Office</text>
+<rect x="80" y="480" width="300" height="220" fill="#2c241b" stroke="#c9a464" stroke-width="5" rx="4"/>
+<text x="230.0" y="590.0" fill="#d9c49a" font-family="Georgia, serif" font-size="26" text-anchor="middle" dominant-baseline="middle" opacity=".85">Stairs</text>
+<rect x="400" y="480" width="720" height="220" fill="#241d16" stroke="#c9a464" stroke-width="5" rx="4"/>
+<text x="760.0" y="590.0" fill="#d9c49a" font-family="Georgia, serif" font-size="26" text-anchor="middle" dominant-baseline="middle" opacity=".85">Corridor to Rooms 10–14</text>
+<rect x="360" y="440" width="80" height="20" fill="#14110d"/><circle cx="390" cy="270" r="60" fill="none" stroke="#7d6a48" stroke-width="3" stroke-dasharray="8 8"/>
+<text x="40" y="764" fill="#e8d6ad" font-family="Georgia, serif" font-size="40" font-style="italic">Hotel Lobby — The Miskatonic Arms</text>
+<g transform="translate(1110,710)" stroke="#c9a464" fill="none" stroke-width="2" opacity=".8"><circle r="34"/><path d="M0-44V44M-44 0H44"/><text y="-50" fill="#c9a464" stroke="none" font-family="Georgia" font-size="18" text-anchor="middle">N</text></g>
+</svg>
