@@ -1,77 +1,60 @@
-<div class="card">
-  <header>
-    <h1>
-      My campaigns
-    </h1>
-  </header>
+<% content_for(:title, "My campaigns") %>
 
-  <% if @my_seats.empty? %>
-    <p>
-      You haven't joined any campaigns yet. Create one below, or ask your Keeper for an invite code.
-    </p>
-  <% else %>
-    <table>
-      <tr>
-        <th>Campaign</th>
-        <th>Status</th>
-        <th>You play as</th>
-      </tr>
-
-      <% @my_seats.each do |seat| %>
-        <tr>
-          <td>
-            <a href="/campaigns/<%= seat.campaign.id %>"><%= seat.campaign.title %></a>
-          </td>
-          <td>
-            <%= seat.campaign.status.humanize %>
-          </td>
-          <td>
-            <% if seat.role == "keeper" %>
-              Keeper
-            <% else %>
-              <%= seat.character_name %>
-            <% end %>
-          </td>
-        </tr>
-      <% end %>
-    </table>
-  <% end %>
-
-  <p>
-    <a href="/join">Join a campaign with an invite code</a>
-  </p>
+<div class="page-head">
+  <div>
+    <div class="eyebrow">Your table</div>
+    <h1>My campaigns</h1>
+  </div>
+  <a class="btn btn-secondary" href="/join">Join with an invite code</a>
 </div>
 
-<div class="card">
-  <header>
-    <h2>
-      Start a new campaign
-    </h2>
-  </header>
+<div class="grid grid-main-side">
+  <section>
+    <% if @my_seats.empty? %>
+      <div class="empty">
+        <h3>No campaigns yet</h3>
+        <p>Start one as Keeper, or ask your Keeper for an invite code.</p>
+        <a class="btn" href="/join">Join a campaign</a>
+      </div>
+    <% else %>
+      <div class="grid grid-2">
+        <% @my_seats.each do |seat| %>
+          <% the_campaign = seat.campaign %>
+          <a class="card campaign-card" href="/campaigns/<%= the_campaign.id %>">
+            <div class="backdrop"<% if the_campaign.current_scene&.map_image.present? %> style="background-image: linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(27,24,21,0.95)), url('<%= the_campaign.current_scene.map_image %>')"<% end %>></div>
+            <h3><%= the_campaign.title %></h3>
+            <div class="row">
+              <span class="badge status-<%= the_campaign.status %>"><%= the_campaign.status.humanize %></span>
+              <% if seat.role == "keeper" %>
+                <span class="badge keeper">Keeper</span>
+              <% else %>
+                <span class="badge">as <%= seat.character_name %></span>
+              <% end %>
+            </div>
+          </a>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
 
-  <p>
-    You'll be the Keeper. An invite code for your players is created automatically.
-  </p>
+  <aside class="card">
+    <header>
+      <h2>Start a new campaign</h2>
+      <p class="muted small">You'll be the Keeper. An invite code for your players is created automatically.</p>
+    </header>
 
-  <form action="/insert_campaign" method="post">
-    <div>
-      <label for="title_field">
-        Title
-      </label>
+    <form action="/insert_campaign" method="post">
+      <div>
+        <label for="title_field">Title</label>
+        <input type="text" id="title_field" name="title_param" placeholder="The Lantern Street Affair" required>
+      </div>
 
-      <input type="text" id="title_field" name="title_param">
-    </div>
+      <div>
+        <label for="description_field">Premise</label>
+        <textarea id="description_field" name="description_param" rows="4" placeholder="Where and when does it start? What draws the investigators in?"></textarea>
+      </div>
 
-    <div>
-      <label for="description_field">
-        Description
-      </label>
-
-      <textarea id="description_field" name="description_param" rows="3"></textarea>
-    </div>
-
-    <button type="submit">
-      Create campaign
-    </button>
-  </form>
+      <button class="btn-block" type="submit">Create campaign</button>
+    </form>
+  </aside>
 </div>

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title><%= content_for(:title) || "Rails 8 Template" %></title>
+    <title><%= [content_for(:title), "Mythos Table"].compact.join(" · ") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
@@ -23,27 +23,49 @@
   </head>
 
   <body>
-    <nav>
-      <a href="/campaigns">My campaigns</a> ·
-      <a href="/join">Join a campaign</a> |
-      <% if @current_user.present? %>
-        Signed in as <%= @current_user.display_name %> (user #<%= @current_user.id %>) ·
-        <a href="/edit_user_profile">Profile</a> ·
-        <a href="/user_sign_out">Sign out</a>
-      <% else %>
-        <a href="/user_sign_in">Sign in</a> ·
-        <a href="/user_sign_up">Sign up</a>
-      <% end %>
-    </nav>
+    <header class="site-header">
+      <div class="inner">
+        <a class="brand" href="/"><span class="brand-mark">✦</span> Mythos Table</a>
 
-    <% if notice.present? %>
-      <p class="notice" style="color: green;"><%= notice %></p>
+        <% if @current_user.present? %>
+          <nav class="site-nav">
+            <a href="/campaigns">My campaigns</a>
+            <a href="/join">Join a campaign</a>
+          </nav>
+
+          <div class="user-menu">
+            <span class="who"><%= @current_user.display_name %></span>
+            <a href="/edit_user_profile">Profile</a>
+            <a href="/user_sign_out">Sign out</a>
+          </div>
+        <% else %>
+          <div class="user-menu">
+            <a href="/user_sign_in">Sign in</a>
+            <a class="btn btn-sm" href="/user_sign_up">Sign up</a>
+          </div>
+        <% end %>
+      </div>
+    </header>
+
+    <% if notice.present? || alert.present? %>
+      <div class="flash-stack">
+        <% if notice.present? %>
+          <div class="flash notice" data-controller="dismiss">
+            <span><%= notice %></span>
+            <button class="close" type="button" data-action="click->dismiss#remove" aria-label="Dismiss">×</button>
+          </div>
+        <% end %>
+        <% if alert.present? %>
+          <div class="flash alert" data-controller="dismiss">
+            <span><%= alert %></span>
+            <button class="close" type="button" data-action="click->dismiss#remove" aria-label="Dismiss">×</button>
+          </div>
+        <% end %>
+      </div>
     <% end %>
 
-    <% if alert.present? %>
-      <p class="alert" style="color: crimson;"><%= alert %></p>
-    <% end %>
-
-    <%= yield %>
+    <main class="container <%= content_for(:container_class) %>">
+      <%= yield %>
+    </main>
   </body>
 </html>

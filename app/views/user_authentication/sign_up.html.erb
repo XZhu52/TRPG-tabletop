@@ -1,35 +1,38 @@
-<h1>Sign up</h1>
+<% content_for(:title, "Sign up") %>
+<% content_for(:container_class, "narrow") %>
 
-<form action="/insert_user" method="post">
+<div class="card auth-card">
+  <div class="brand-mark">✦</div>
+  <h1>Join the table</h1>
+  <p class="tagline">Run investigations or play in them.</p>
 
-  <div>
-    <label for="email_field">Email</label>
-    <input id="email_field" name="email_param" placeholder="Choose a email..." type="text">
-  </div>
-                 
-  <div>
-    <label for="display_name_field">Display name</label>
-      
-    <input type="text" id="display_name_field" name="display_name_param">
-  </div>
-    
-  <div>
-    <label for="password_field">Password</label>
-    <input id="password_field" name="password_param" placeholder="Choose a password..." type="password">
-  </div>
+  <form action="/insert_user" method="post">
+    <div>
+      <label for="email_field">Email</label>
+      <input id="email_field" name="email_param" type="email" placeholder="you@example.com" autocomplete="email" required>
+    </div>
 
-  <div>
-    <label for="password_confirmation_field">Password Confirmation</label>
-    <input id="password_confirmation_field" name="password_confirmation_param" placeholder="Confirm your password..." type="password">
-  </div>
+    <div>
+      <label for="display_name_field">Display name</label>
+      <input type="text" id="display_name_field" name="display_name_param" placeholder="How other players see you" required>
+    </div>
 
-  <button>
-    Sign up
-  </button>
-</form>
+    <div>
+      <label for="password_field">Password</label>
+      <input id="password_field" name="password_param" type="password" autocomplete="new-password" required>
+    </div>
 
-<hr>
+    <div>
+      <label for="password_confirmation_field">Confirm password</label>
+      <input id="password_confirmation_field" name="password_confirmation_param" type="password" autocomplete="new-password" required>
+    </div>
 
-<p>
-  Or, <a href="/user_sign_in">Sign in</a> instead.
-</p>
+    <button class="btn-block">Create account</button>
+  </form>
+
+  <hr>
+
+  <p class="muted small" style="text-align:center">
+    Already have an account? <a href="/user_sign_in">Sign in</a>
+  </p>
+</div>

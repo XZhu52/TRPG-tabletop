@@ -1,139 +1,128 @@
-<nav aria-label="breadcrumb">
-  <ul>
-    <li><a href="/campaigns">My campaigns</a></li>
-    <li><%= @the_campaign.title %></li>
-  </ul>
-</nav>
+<% content_for(:title, @the_campaign.title) %>
 
-<div class="card">
-  <header>
-    <h1>
-      <%= @the_campaign.title %>
-    </h1>
-    <p>
-      <%= @the_campaign.status.humanize %> · Keeper: <%= @the_campaign.keeper.display_name %>
+<div class="breadcrumb"><a href="/campaigns">My campaigns</a> / <%= @the_campaign.title %></div>
+
+<div class="page-head">
+  <div>
+    <div class="eyebrow">Campaign</div>
+    <h1><%= @the_campaign.title %></h1>
+    <div class="row">
+      <span class="badge status-<%= @the_campaign.status %>"><%= @the_campaign.status.humanize %></span>
+      <span class="badge keeper">Keeper: <%= @the_campaign.keeper.display_name %></span>
       <% if @my_seat.role == "investigator" %>
-        · You play <strong><%= @my_seat.character_name %></strong>
+        <span class="badge">You play <%= @my_seat.character_name %></span>
       <% end %>
-    </p>
-  </header>
-
-  <% if @the_campaign.description.present? %>
-    <p>
-      <%= @the_campaign.description %>
-    </p>
-  <% end %>
-
-  <% if @is_keeper %>
-    <p>
-      Invite code: <strong><%= @the_campaign.invite_code %></strong>
-      (players enter it at <a href="/join">/join</a>)
-    </p>
-  <% end %>
-</div>
-
-<div class="card">
-  <header>
-    <h2>
-      Scenes
-    </h2>
-  </header>
-
-  <% if @scenes.empty? %>
-    <p>
-      No scenes yet.
-    </p>
-  <% else %>
-    <ul>
-      <% @scenes.each do |a_scene| %>
-        <li>
-          <a href="/scenes/<%= a_scene.id %>"><%= a_scene.title %></a>
-          <% if a_scene.id == @the_campaign.current_scene_id %>
-            <strong>(current scene)</strong>
-          <% end %>
-        </li>
-      <% end %>
-    </ul>
-  <% end %>
-</div>
-
-<div class="card">
-  <header>
-    <h2>
-      Table
-    </h2>
-  </header>
-
-  <ul>
-    <% @seats.each do |a_seat| %>
-      <li>
-        <% if a_seat.role == "keeper" %>
-          <%= a_seat.user.display_name %> (Keeper)
-        <% else %>
-          <%= a_seat.character_name %> (played by <%= a_seat.user.display_name %>)
-        <% end %>
-      </li>
-    <% end %>
-  </ul>
-</div>
-
-<% if @is_keeper %>
-  <div class="card">
-    <header>
-      <h2>
-        Edit campaign
-      </h2>
-    </header>
-
-    <form action="/modify_campaign/<%= @the_campaign.id %>" method="post">
-      <div>
-        <label for="title_field">
-          Title
-        </label>
-
-        <input type="text" id="title_field" name="title_param" value="<%= @the_campaign.title %>">
-      </div>
-
-      <div>
-        <label for="description_field">
-          Description
-        </label>
-
-        <textarea id="description_field" name="description_param" rows="3"><%= @the_campaign.description %></textarea>
-      </div>
-
-      <div>
-        <label for="status_field">
-          Status
-        </label>
-
-        <select id="status_field" name="status_param">
-          <% [["planning", "Planning"], ["in_play", "In play"], ["finished", "Finished"]].each do |value, label| %>
-            <option value="<%= value %>" <%= "selected" if @the_campaign.status == value %>><%= label %></option>
-          <% end %>
-        </select>
-      </div>
-
-      <div>
-        <label for="current_scene_id_field">
-          Current scene
-        </label>
-
-        <select id="current_scene_id_field" name="current_scene_id_param">
-          <option value="">None</option>
-          <% @scenes.each do |a_scene| %>
-            <option value="<%= a_scene.id %>" <%= "selected" if @the_campaign.current_scene_id == a_scene.id %>><%= a_scene.title %></option>
-          <% end %>
-        </select>
-      </div>
-
-      <button type="submit">
-        Update campaign
-      </button>
-    </form>
-
-    <p>
-      <a href="/delete_campaign/<%= @the_campaign.id %>" data-turbo-confirm="Delete this campaign and all its scenes and clues?">Delete campaign</a>
-    </p>
+    </div>
   </div>
-<% end %>
+</div>
+
+<div class="grid grid-main-side">
+  <section class="stack">
+    <% if @the_campaign.description.present? %>
+      <div class="card">
+        <p style="font-family: var(--serif); font-size: 1.05rem; margin: 0"><%= @the_campaign.description %></p>
+      </div>
+    <% end %>
+
+    <div class="card">
+      <header class="row">
+        <h2 style="margin:0">Scenes</h2>
+      </header>
+
+      <% if @scenes.empty? %>
+        <div class="empty">No scenes yet.</div>
+      <% else %>
+        <ul class="list">
+          <% @scenes.each do |a_scene| %>
+            <li>
+              <a href="/scenes/<%= a_scene.id %>"><%= a_scene.title %></a>
+              <% if a_scene.id == @the_campaign.current_scene_id %>
+                <span class="badge current">Current scene</span>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    </div>
+  </section>
+
+  <aside class="stack">
+    <% if @is_keeper %>
+      <div class="card">
+        <header>
+          <h2>Invite players</h2>
+          <p class="muted small">Players enter this code at <a href="/join">Join a campaign</a>.</p>
+        </header>
+        <span class="invite-code"><%= @the_campaign.invite_code %></span>
+      </div>
+    <% end %>
+
+    <div class="card">
+      <header>
+        <h2>At the table</h2>
+      </header>
+
+      <ul class="list">
+        <% @seats.each do |a_seat| %>
+          <li>
+            <span class="avatar"><%= (a_seat.role == "keeper" ? a_seat.user.display_name : a_seat.character_name).first %></span>
+            <div>
+              <% if a_seat.role == "keeper" %>
+                <div><%= a_seat.user.display_name %></div>
+                <div class="small faint">Keeper</div>
+              <% else %>
+                <div><%= a_seat.character_name %></div>
+                <div class="small faint">played by <%= a_seat.user.display_name %></div>
+              <% end %>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+
+    <% if @is_keeper %>
+      <div class="card">
+        <details class="disclosure" style="border:0; margin:0; padding:0">
+          <summary>Edit campaign</summary>
+
+          <form action="/modify_campaign/<%= @the_campaign.id %>" method="post">
+            <div>
+              <label for="title_field">Title</label>
+              <input type="text" id="title_field" name="title_param" value="<%= @the_campaign.title %>">
+            </div>
+
+            <div>
+              <label for="description_field">Premise</label>
+              <textarea id="description_field" name="description_param" rows="3"><%= @the_campaign.description %></textarea>
+            </div>
+
+            <div>
+              <label for="status_field">Status</label>
+              <select id="status_field" name="status_param">
+                <% [["planning", "Planning"], ["in_play", "In play"], ["finished", "Finished"]].each do |value, label| %>
+                  <option value="<%= value %>" <%= "selected" if @the_campaign.status == value %>><%= label %></option>
+                <% end %>
+              </select>
+            </div>
+
+            <div>
+              <label for="current_scene_id_field">Current scene</label>
+              <select id="current_scene_id_field" name="current_scene_id_param">
+                <option value="">None</option>
+                <% @scenes.each do |a_scene| %>
+                  <option value="<%= a_scene.id %>" <%= "selected" if @the_campaign.current_scene_id == a_scene.id %>><%= a_scene.title %></option>
+                <% end %>
+              </select>
+            </div>
+
+            <div class="row">
+              <button type="submit">Save</button>
+              <span class="spacer"></span>
+              <a class="btn btn-danger btn-sm" href="/delete_campaign/<%= @the_campaign.id %>" onclick="return confirm('Delete this campaign and all its scenes and clues?')">Delete campaign</a>
+            </div>
+          </form>
+        </details>
+      </div>
+    <% end %>
+  </aside>
+</div>

@@ -1,33 +1,22 @@
-<div class="card">
-  <header>
-    <h1>
-      Join a campaign
-    </h1>
-  </header>
+<% content_for(:title, "Join a campaign") %>
+<% content_for(:container_class, "narrow") %>
 
-  <p>
-    Ask your Keeper for the campaign's invite code.
-  </p>
+<div class="card auth-card">
+  <div class="brand-mark">✦</div>
+  <h1>Join a campaign</h1>
+  <p class="tagline">Ask your Keeper for the invite code.</p>
 
   <form action="/join" method="post">
     <div>
-      <label for="invite_code_field">
-        Invite code
-      </label>
-
-      <input type="text" id="invite_code_field" name="invite_code_param" placeholder="e.g. LANTERN" required>
+      <label for="invite_code_field">Invite code</label>
+      <input type="text" id="invite_code_field" name="invite_code_param" placeholder="LANTERN" autocomplete="off" style="text-transform: uppercase; letter-spacing: 0.2em; font-family: var(--mono)" required>
     </div>
 
     <div>
-      <label for="character_name_field">
-        Character name
-      </label>
-
-      <input type="text" id="character_name_field" name="character_name_param" placeholder="e.g. Harvey Walters" required>
+      <label for="character_name_field">Your investigator's name</label>
+      <input type="text" id="character_name_field" name="character_name_param" placeholder="Harvey Walters" required>
     </div>
 
-    <button type="submit">
-      Join campaign
-    </button>
+    <button class="btn-block" type="submit">Take a seat</button>
   </form>
 </div>

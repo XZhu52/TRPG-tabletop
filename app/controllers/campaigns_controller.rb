@@ -4,7 +4,7 @@ class CampaignsController < ApplicationController
 
   def index
     # Only campaigns I run or have joined (the keeper has a seat too)
-    @my_seats = @current_user.members.includes(:campaign).order({ :created_at => :desc })
+    @my_seats = @current_user.members.includes({ :campaign => :current_scene }).order({ :created_at => :desc })
 
     render({ :template => "campaign_templates/index" })
   end
