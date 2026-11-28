@@ -56,6 +56,10 @@ Rails.application.routes.draw do
 
   #------------------------------
 
+  # Routes for joining a campaign with an invite code:
+  get("/join", { :controller => "members", :action => "join_form" })
+  post("/join", { :controller => "members", :action => "join" })
+
   # Routes for the Member resource:
 
   # CREATE
