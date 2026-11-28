@@ -1,8 +1,8 @@
 class ApplicationController < ActionController::Base
   before_action(:load_current_user)
   
-  # Uncomment line 5 in this file and line 3 in UserAuthenticationController if you want to force users to sign in before any other actions.
-  # before_action(:force_user_sign_in)
+  # Every page requires sign-in except the ones skipped in UserAuthenticationController
+  before_action(:force_user_sign_in)
   
   def load_current_user
     the_id = session.fetch(:user_id, nil)
