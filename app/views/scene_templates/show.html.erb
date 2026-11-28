@@ -142,6 +142,8 @@
     </section>
 
     <aside class="stack">
+      <%= render({ :partial => "shared/chat", :locals => { :campaign => @the_campaign, :seat => @my_seat, :messages => @messages } }) %>
+
       <div class="card selected-clue">
         <div data-scene-map-target="empty">
           <div class="eyebrow">Selected clue</div>

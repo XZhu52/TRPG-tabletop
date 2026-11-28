@@ -15,6 +15,7 @@ class Member < ApplicationRecord
   belongs_to(:user, :class_name => "User", :foreign_key => "user_id", :required => true)
 
   has_many(:clue_reveals, :class_name => "ClueReveal", :foreign_key => "member_id", :dependent => :destroy)
+  has_many(:messages, :class_name => "Message", :foreign_key => "member_id", :dependent => :nullify)
 
   # The Clue panel: every clue revealed to this member
   has_many(:revealed_clues, :through => :clue_reveals, :source => :clue)

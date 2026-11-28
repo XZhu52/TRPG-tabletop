@@ -77,6 +77,8 @@
         </details>
       <% end %>
     </div>
+
+    <%= render({ :partial => "shared/chat", :locals => { :campaign => @the_campaign, :seat => @my_seat, :messages => @messages } }) %>
   </section>
 
   <aside class="stack">

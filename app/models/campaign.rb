@@ -18,6 +18,7 @@ class Campaign < ApplicationRecord
 
   has_many(:members, :class_name => "Member", :foreign_key => "campaign_id", :dependent => :destroy)
   has_many(:scenes, :class_name => "Scene", :foreign_key => "campaign_id", :dependent => :destroy)
+  has_many(:messages, :class_name => "Message", :foreign_key => "campaign_id", :dependent => :destroy)
 
   # Indirect: the users seated in this campaign, and every clue across all its scenes
   has_many(:players, :through => :members, :source => :user)

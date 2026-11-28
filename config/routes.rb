@@ -40,6 +40,11 @@ Rails.application.routes.draw do
   post("/clues/:path_id/reveal", { :controller => "clues", :action => "reveal" })
 
   #------------------------------
+  # Chat and dice
+
+  post("/campaigns/:campaign_id/messages", { :controller => "messages", :action => "create" })
+
+  #------------------------------
   # User account
 
   get("/user_sign_up", { :controller => "user_authentication", :action => "sign_up_form" })

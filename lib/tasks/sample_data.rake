@@ -7,6 +7,8 @@ task({ :sample_data => :environment }) do
   puts "Deleting existing data..."
 
   # Delete in reverse dependency order so no row points at a deleted row
+  DiceRoll.delete_all
+  Message.delete_all
   ClueReveal.delete_all
   Clue.delete_all
   Campaign.update_all({ :current_scene_id => nil })
@@ -16,7 +18,7 @@ task({ :sample_data => :environment }) do
   User.delete_all
 
   # Start ids at 1 again so URLs like /campaigns/1 are predictable
-  ["users", "campaigns", "members", "scenes", "clues", "clue_reveals"].each do |table|
+  ["users", "campaigns", "members", "scenes", "clues", "clue_reveals", "messages", "dice_rolls"].each do |table|
     ActiveRecord::Base.connection.reset_pk_sequence!(table)
   end
 
@@ -98,6 +100,40 @@ task({ :sample_data => :environment }) do
   # Non-linear play: the group is back at the plant for a secret night visit
   lantern.update!({ :current_scene => plant })
 
+  # ---------------------------------------------------------------- Table talk
+  keeper_seat = lantern.keeper_seat
+  start_time = 50.minutes.ago
+
+  [
+    [nil, "system", "Harvey Walters joined the table."],
+    [nil, "system", "Rose Delacroix joined the table."],
+    [nil, "system", "Tom Brennan joined the table."],
+    [keeper_seat, "narration", "Night falls on Lantern Street. One by one, the lamps flicker out behind you as you reach the power plant."],
+    [rose, "speech", "I'm not going in there without a light. Harvey, the lantern?"],
+    [harvey, "speech", "It's still warm. Whoever dropped this was here minutes ago."],
+    [harvey, "roll", ["Spot Hidden", 60, 23, "hard"]],
+    [keeper_seat, "narration", "Under the lantern's cracked glass you notice a work order, scorched along one edge."],
+    [tom, "roll", ["Listen", 40, 78, "failure"]],
+    [rose, "roll", ["Sanity", 55, 72, "failure", "1/1d6", 4]],
+    [rose, "speech", "Did anyone else hear that? Something is breathing behind the basement door."],
+  ].each_with_index do |(seat, kind, content), index|
+    the_message = lantern.messages.new({ :member => seat, :kind => kind, :created_at => start_time + (index * 4).minutes })
+
+    if kind == "roll"
+      skill, target, rolled, outcome, loss_expression, loss = content
+      if skill == "Sanity"
+        the_message.body = "#{seat.character_name} makes a Sanity check (#{target}): #{rolled} — Failure, loses #{loss_expression.split("/").last} = #{loss} SAN (#{target} → #{target - loss})"
+      else
+        the_message.body = "#{seat.character_name} rolls #{skill} (#{target}): #{rolled} — #{DiceRoll::OUTCOMES.fetch(outcome)}"
+      end
+      the_message.save!
+      DiceRoll.create!({ :message => the_message, :expression => "1d100", :skill_name => skill, :target_value => target, :total => rolled, :breakdown => rolled.to_s, :outcome => outcome })
+    else
+      the_message.body = content
+      the_message.save!
+    end
+  end
+
   # ---------------------------------------------------------------- Campaign 2: still planning
   harbor = Campaign.create!({
     :title => "Fog over the Harbor",
@@ -110,6 +146,6 @@ task({ :sample_data => :environment }) do
   harbor.members.create!({ :user => users.fetch("Bob"), :character_name => "Edith Marsh", :role => "investigator" })
   harbor.scenes.create!({ :title => "Lighthouse", :description => "The lamp room at the top of 112 iron steps.", :map_image => placeholder_image.call("Lighthouse") })
 
-  puts "Created #{User.count} users, #{Campaign.count} campaigns, #{Member.count} members, #{Scene.count} scenes, #{Clue.count} clues, #{ClueReveal.count} clue reveals."
+  puts "Created #{User.count} users, #{Campaign.count} campaigns, #{Member.count} members, #{Scene.count} scenes, #{Clue.count} clues, #{ClueReveal.count} clue reveals, #{Message.count} messages."
   puts "Sign in as alice@example.com (Keeper) or bob@example.com (player); password: password"
 end

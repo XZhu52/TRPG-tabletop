@@ -1,0 +1,27 @@
+<%# locals: (campaign:, seat:, messages:) %>
+<div class="card chat" data-controller="chat" data-chat-url-value="/campaigns/<%= campaign.id %>/messages">
+  <header class="row">
+    <h2 style="margin:0">Table talk</h2>
+    <span class="spacer"></span>
+    <span class="small faint"><%= seat.keeper? ? "You narrate as Keeper" : "as #{seat.character_name}" %></span>
+  </header>
+
+  <div class="chat-scroll" data-chat-target="scroll">
+    <div id="chat-messages" class="chat-messages">
+      <% if messages.empty? %>
+        <p class="small faint chat-empty">No messages yet. Say hello, or roll with <code>.r 1d100</code>.</p>
+      <% end %>
+      <% messages.each do |a_message| %>
+        <%= render({ :partial => "messages/message", :locals => { :message => a_message } }) %>
+      <% end %>
+    </div>
+  </div>
+
+  <form class="chat-form" action="/campaigns/<%= campaign.id %>/messages" method="post" data-action="submit->chat#send">
+    <input type="hidden" name="return_to" value="<%= request.path %>">
+    <input type="text" name="body_param" placeholder="<%= seat.keeper? ? "Describe what happens…" : "Say something, or .rc Spot Hidden 60" %>" autocomplete="off" maxlength="2000" data-chat-target="input" aria-label="Message">
+    <button type="submit">Send</button>
+  </form>
+  <p class="chat-error small" data-chat-target="error" hidden></p>
+  <p class="chat-help small faint"><code>.r 3d6+2</code> roll · <code>.rc Spot Hidden 60</code> skill check · <code>.sc 1/1d6 55</code> Sanity</p>
+</div>

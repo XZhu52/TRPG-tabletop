@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_013955) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_073413) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -43,6 +43,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_013955) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "dice_rolls", force: :cascade do |t|
+    t.integer "message_id"
+    t.string "expression"
+    t.string "skill_name"
+    t.integer "target_value"
+    t.integer "total"
+    t.string "breakdown"
+    t.string "outcome"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["message_id"], name: "index_dice_rolls_on_message_id", unique: true
+  end
+
   create_table "members", force: :cascade do |t|
     t.integer "campaign_id"
     t.integer "user_id"
@@ -50,6 +63,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_013955) do
     t.string "role"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "messages", force: :cascade do |t|
+    t.integer "campaign_id"
+    t.integer "member_id"
+    t.text "body"
+    t.string "kind"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["campaign_id", "created_at"], name: "index_messages_on_campaign_id_and_created_at"
   end
 
   create_table "scenes", force: :cascade do |t|
