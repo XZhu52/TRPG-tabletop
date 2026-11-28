@@ -51,6 +51,13 @@ Rails.application.routes.draw do
   post("/campaigns/:campaign_id/messages", { :controller => "messages", :action => "create" })
 
   #------------------------------
+  # AI assistant (bring your own API key)
+
+  get("/ai_settings", { :controller => "ai", :action => "settings" })
+  post("/ai/test", { :controller => "ai", :action => "test" })
+  post("/scenes/:scene_id/clue_suggestions", { :controller => "ai", :action => "clue_suggestions" })
+
+  #------------------------------
   # User account
 
   get("/user_sign_up", { :controller => "user_authentication", :action => "sign_up_form" })
