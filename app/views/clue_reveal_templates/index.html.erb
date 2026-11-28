@@ -1,0 +1,47 @@
+<div class="card">
+  <header>
+    <h1>
+      List of all clue reveals
+    </h1>
+  </header>
+
+  <ul>
+    <% @list_of_clue_reveals.each do |a_clue_reveal| %>
+      <li>
+        <a href="/clue_reveals/<%= a_clue_reveal.id %>">
+          Clue reveal #<%= a_clue_reveal.id %>
+        </a>
+      </li>
+    <% end %>
+  </ul>
+</div>
+
+<div class="card">
+  <header>
+    <h2>
+      Add a new clue reveal
+    </h2>
+  </header>
+
+  <form action="/insert_clue_reveal" method="post">
+    <div>
+      <label for="clue_id_field">
+        Clue
+      </label>
+
+      <input type="number" id="clue_id_field" name="clue_id_param">
+    </div>
+
+    <div>
+      <label for="member_id_field">
+        Member
+      </label>
+
+      <input type="number" id="member_id_field" name="member_id_param">
+    </div>
+
+    <button type="submit">
+      Create clue reveal
+    </button>
+  </form>
+</div>

@@ -1,0 +1,35 @@
+<h1>Sign up</h1>
+
+<form action="/insert_user" method="post">
+
+  <div>
+    <label for="email_field">Email</label>
+    <input id="email_field" name="email_param" placeholder="Choose a email..." type="text">
+  </div>
+                 
+  <div>
+    <label for="display_name_field">Display name</label>
+      
+    <input type="text" id="display_name_field" name="display_name_param">
+  </div>
+    
+  <div>
+    <label for="password_field">Password</label>
+    <input id="password_field" name="password_param" placeholder="Choose a password..." type="password">
+  </div>
+
+  <div>
+    <label for="password_confirmation_field">Password Confirmation</label>
+    <input id="password_confirmation_field" name="password_confirmation_param" placeholder="Confirm your password..." type="password">
+  </div>
+
+  <button>
+    Sign up
+  </button>
+</form>
+
+<hr>
+
+<p>
+  Or, <a href="/user_sign_in">Sign in</a> instead.
+</p>

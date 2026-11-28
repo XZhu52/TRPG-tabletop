@@ -1,0 +1,63 @@
+<div class="card">
+  <header>
+    <h1>
+      List of all members
+    </h1>
+  </header>
+
+  <ul>
+    <% @list_of_members.each do |a_member| %>
+      <li>
+        <a href="/members/<%= a_member.id %>">
+          Member #<%= a_member.id %>
+        </a>
+      </li>
+    <% end %>
+  </ul>
+</div>
+
+<div class="card">
+  <header>
+    <h2>
+      Add a new member
+    </h2>
+  </header>
+
+  <form action="/insert_member" method="post">
+    <div>
+      <label for="campaign_id_field">
+        Campaign
+      </label>
+
+      <input type="number" id="campaign_id_field" name="campaign_id_param">
+    </div>
+
+    <div>
+      <label for="user_id_field">
+        User
+      </label>
+
+      <input type="number" id="user_id_field" name="user_id_param">
+    </div>
+
+    <div>
+      <label for="character_name_field">
+        Character name
+      </label>
+
+      <input type="text" id="character_name_field" name="character_name_param">
+    </div>
+
+    <div>
+      <label for="role_field">
+        Role
+      </label>
+
+      <input type="text" id="role_field" name="role_param">
+    </div>
+
+    <button type="submit">
+      Create member
+    </button>
+  </form>
+</div>

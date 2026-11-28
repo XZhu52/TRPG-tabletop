@@ -23,6 +23,30 @@
   </head>
 
   <body>
+    <nav>
+      <a href="/campaigns">Campaigns</a> ·
+      <a href="/members">Members</a> ·
+      <a href="/scenes">Scenes</a> ·
+      <a href="/clues">Clues</a> ·
+      <a href="/clue_reveals">Clue reveals</a> |
+      <% if @current_user.present? %>
+        Signed in as <%= @current_user.display_name %> (user #<%= @current_user.id %>) ·
+        <a href="/edit_user_profile">Profile</a> ·
+        <a href="/user_sign_out">Sign out</a>
+      <% else %>
+        <a href="/user_sign_in">Sign in</a> ·
+        <a href="/user_sign_up">Sign up</a>
+      <% end %>
+    </nav>
+
+    <% if notice.present? %>
+      <p class="notice" style="color: green;"><%= notice %></p>
+    <% end %>
+
+    <% if alert.present? %>
+      <p class="alert" style="color: crimson;"><%= alert %></p>
+    <% end %>
+
     <%= yield %>
   </body>
 </html>
