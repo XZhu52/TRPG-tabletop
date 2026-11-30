@@ -37,3 +37,7 @@ local:
 #   service: Mirror
 #   primary: local
 #   mirrors: [ amazon, google, microsoft ]
+
+# Uploads stored in Postgres, so they survive Render's ephemeral disk (gem active_storage_db)
+db:
+  service: DB

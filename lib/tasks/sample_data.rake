@@ -1,7 +1,7 @@
 desc "Fill the database tables with some sample data"
 task({ :sample_data => :environment }) do
-  if Rails.env.production?
-    abort("sample_data deletes every record, so it does not run in production.")
+  if Rails.env.production? && ENV["SEED_DEMO_DATA"] != "true"
+    abort("sample_data deletes every record, so in production it only runs with SEED_DEMO_DATA=true.")
   end
 
   puts "Deleting existing data..."
@@ -154,4 +154,17 @@ task({ :sample_data => :environment }) do
 
   puts "Created #{User.count} users, #{Campaign.count} campaigns, #{Member.count} members, #{Scene.count} scenes, #{Clue.count} clues, #{ClueReveal.count} clue reveals, #{Message.count} messages, #{Token.count} tokens."
   puts "Sign in as alice@example.com (Keeper) or bob@example.com (player); password: password"
+end
+
+namespace :demo do
+  desc "Load the sample campaign if the database has no users yet (used on first deploy)"
+  task({ :seed_if_empty => :environment }) do
+    if ENV["SEED_DEMO_DATA"] != "true"
+      puts "SEED_DEMO_DATA is not true; skipping demo data."
+    elsif User.exists?
+      puts "Users already exist; skipping demo data."
+    else
+      Rake::Task["sample_data"].invoke
+    end
+  end
 end

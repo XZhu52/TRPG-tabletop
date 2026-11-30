@@ -10,17 +10,17 @@ class AiClient
   class Error < StandardError; end
 
   PROVIDERS = {
-    "claude" => {
-      :name => "Claude (Anthropic)",
-      :default_model => "claude-opus-5-5",
-      :models => ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"],
-      :key_hint => "Starts with sk-ant-. Create one at console.anthropic.com.",
-    },
     "openai" => {
       :name => "OpenAI",
       :default_model => "gpt-4.1",
       :models => ["gpt-4.1", "gpt-4.1-mini", "gpt-4o"],
       :key_hint => "Starts with sk-. Create one at platform.openai.com.",
+    },
+    "claude" => {
+      :name => "Claude (Anthropic)",
+      :default_model => "claude-opus-5-5",
+      :models => ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"],
+      :key_hint => "Starts with sk-ant-. Create one at console.anthropic.com.",
     },
     "gemini" => {
       :name => "Gemini (Google)",

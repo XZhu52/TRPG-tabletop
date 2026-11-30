@@ -1,10 +1,11 @@
 services:
   - type: web
-    name: my-app-name # the name of this service, you should change this
+    name: mythos-table # the name of this service (part of the default URL)
     runtime: docker # use Dockerfile for deployment
     plan: free # make sure to set this to free or you'll get billed $$$
     region: ohio # set this to the SAME region as your database, near your users (Neon "AWS US East (Ohio)" = ohio) to avoid slow cross-region queries
     dockerfilePath: ./Dockerfile
+    healthCheckPath: /up # wait for Rails to boot before sending visitors
     envVars: # this section sets some ENV variables needed by Render for deployment
       - key: SECRET_KEY_BASE
         generateValue: true
@@ -21,3 +22,5 @@ services:
         value: "true" # Run background jobs in same process
       - key: BUNDLE_WITHOUT
         value: "development:test" # Don't install dev/test gems in production
+      - key: SEED_DEMO_DATA
+        value: "true" # load the sample campaign on the first boot only (when there are no users); set to "false" to start empty

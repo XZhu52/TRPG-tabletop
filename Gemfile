@@ -55,3 +55,5 @@ group :test do
 end
 
 gem "anthropic", "~> 2.14"
+
+gem "active_storage_db", "~> 1.6"

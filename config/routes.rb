@@ -57,6 +57,9 @@ Rails.application.routes.draw do
   post("/ai/test", { :controller => "ai", :action => "test" })
   post("/scenes/:scene_id/clue_suggestions", { :controller => "ai", :action => "clue_suggestions" })
 
+  # Serves uploads stored in the database (production)
+  mount ActiveStorageDB::Engine => "/active_storage_db"
+
   #------------------------------
   # User account
 
