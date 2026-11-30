@@ -14,6 +14,7 @@ gem "bootsnap", require: false        # Faster boot times via caching
 gem "thruster", require: false        # HTTP caching/compression for Puma
 gem "tzinfo-data", platforms: %i[windows jruby] # Timezone data for Windows/JRuby
 gem "dotenv"                          # Load environment variables from .env
+gem "bcrypt", "~> 3.1"                # has_secure_password (user passwords)
 gem "http"                            # Simple HTTP client for APIs
 gem "rollbar"                         # Error tracking in production
 gem "rack-attack"                     # Per-IP rate limiting and scanner blocklist (config/initializers/rack_attack.rb)
