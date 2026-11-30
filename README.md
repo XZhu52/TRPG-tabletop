@@ -1,5 +1,7 @@
 # Mythos Table
 
+Live site: https://mythos-table.onrender.com
+
 An online tabletop for Call of Cthulhu–style investigations. The Keeper builds scenes on clickable maps and reveals clues to exactly the investigators who find them; players explore the same live map, chat, roll dice, and keep a log of everything they've found.
 
 ## Features
