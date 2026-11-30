@@ -29,6 +29,8 @@ Rails.application.routes.draw do
   get("/scenes/:path_id", { :controller => "scenes", :action => "show" })
   post("/modify_scene/:path_id", { :controller => "scenes", :action => "update" })
   post("/scenes/:path_id/make_current", { :controller => "scenes", :action => "make_current" })
+  get("/scenes/:path_id/map_editor", { :controller => "scenes", :action => "map_editor" })
+  post("/scenes/:path_id/map_drawing", { :controller => "scenes", :action => "save_map_drawing" })
   get("/delete_scene/:path_id", { :controller => "scenes", :action => "destroy" })
 
   #------------------------------

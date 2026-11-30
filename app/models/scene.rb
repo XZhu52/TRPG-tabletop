@@ -4,6 +4,7 @@
 #
 #  id          :bigint           not null, primary key
 #  description :text
+#  map_drawing :jsonb
 #  map_image   :string
 #  title       :string
 #  created_at  :datetime         not null
