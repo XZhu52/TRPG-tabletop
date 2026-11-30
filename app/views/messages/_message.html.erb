@@ -1,30 +1,51 @@
 <%# locals: (message:) %>
 <% roll = message.kind == "roll" ? message.dice_roll : nil %>
-<div class="chat-line kind-<%= message.kind %>" id="message_<%= message.id %>" data-chat-target="line" data-author-user-id="<%= message.member&.user_id %>">
+<% speaker = message.member %>
+<div class="chat-line kind-<%= message.kind %>" id="message_<%= message.id %>" data-chat-target="line" data-author-user-id="<%= speaker&.user_id %>">
   <% if message.kind == "system" %>
     <div class="chat-system"><%= message.body %></div>
   <% else %>
-    <div class="chat-meta">
-      <span class="chat-speaker"><%= avatar_for(message.member, "xs") if message.member %><%= message.speaker_name %></span>
-      <time datetime="<%= message.created_at.iso8601 %>"><%= message.created_at.strftime("%H:%M") %></time>
-    </div>
-    <% if roll %>
-      <div class="chat-roll">
-        <span class="die">⚂</span>
-        <div>
-          <div class="roll-head">
-            <%= roll.skill_name.presence || roll.expression %>
-            <% if roll.target_value %><span class="faint">/ <%= roll.target_value %></span><% end %>
-          </div>
-          <div class="roll-total"><%= roll.total %></div>
-          <% if roll.outcome %>
-            <span class="outcome outcome-<%= roll.outcome %>"><%= roll.skill_name == "Sanity" ? (roll.success? ? "Success" : "Failure") : roll.outcome_label %></span>
-          <% end %>
-          <div class="roll-detail small faint"><%= message.body.delete_prefix(message.speaker_name).strip %></div>
+    <div class="chat-row">
+      <% if speaker %>
+        <button type="button" class="chat-portrait" data-open-character="<%= speaker.id %>" title="<%= speaker.display_name %>"><%= avatar_for(speaker, "sm") %></button>
+      <% else %>
+        <span class="chat-portrait"><span class="avatar sm">?</span></span>
+      <% end %>
+
+      <div class="chat-main">
+        <div class="chat-meta">
+          <span class="chat-who">
+            <% if speaker %>
+              <button type="button" class="chat-speaker" data-open-character="<%= speaker.id %>"><%= message.speaker_name %></button>
+              <% if !speaker.keeper? && speaker.status_line.present? %>
+                <span class="chat-status<%= " wounded" if speaker.wounded? %>" data-status-for="<%= speaker.id %>"><%= speaker.status_line %></span>
+              <% end %>
+            <% else %>
+              <span class="chat-speaker"><%= message.speaker_name %></span>
+            <% end %>
+          </span>
+          <time datetime="<%= message.created_at.iso8601 %>"><%= message.created_at.strftime("%H:%M") %></time>
         </div>
+
+        <% if roll %>
+          <div class="chat-roll">
+            <span class="die">⚂</span>
+            <div>
+              <div class="roll-head">
+                <%= roll.skill_name.presence || roll.expression %>
+                <% if roll.target_value %><span class="faint">/ <%= roll.target_value %></span><% end %>
+              </div>
+              <div class="roll-total"><%= roll.total %></div>
+              <% if roll.outcome %>
+                <span class="outcome outcome-<%= roll.outcome %>"><%= roll.skill_name == "Sanity" ? (roll.success? ? "Success" : "Failure") : roll.outcome_label %></span>
+              <% end %>
+              <div class="roll-detail small faint"><%= message.body.delete_prefix(message.speaker_name).strip %></div>
+            </div>
+          </div>
+        <% else %>
+          <div class="chat-body"><%= message.body %></div>
+        <% end %>
       </div>
-    <% else %>
-      <div class="chat-body"><%= message.body %></div>
-    <% end %>
+    </div>
   <% end %>
 </div>

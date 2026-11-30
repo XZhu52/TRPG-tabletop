@@ -2,6 +2,7 @@
 import "@hotwired/turbo-rails"
 import "controllers"
 import "live_refresh"
+import "character_cards"
 // The dev toolbar gem is development-only, so its importmap pin is absent in
 // production. A dynamic import fails quietly there instead of breaking the
 // whole module graph (and every Stimulus controller with it).

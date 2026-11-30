@@ -98,32 +98,7 @@
       </div>
     <% end %>
 
-    <div class="card">
-      <header>
-        <h2>At the table</h2>
-      </header>
-
-      <ul class="list">
-        <% @seats.each do |a_seat| %>
-          <li>
-            <%= avatar_for(a_seat) %>
-            <div>
-              <% if a_seat.role == "keeper" %>
-                <div><%= a_seat.user.display_name %></div>
-                <div class="small faint">Keeper</div>
-              <% else %>
-                <div><%= a_seat.character_name %></div>
-                <div class="small faint">played by <%= a_seat.user.display_name %></div>
-              <% end %>
-            </div>
-            <% if @is_keeper && a_seat.role != "keeper" %>
-              <span class="spacer"></span>
-              <a class="small faint" href="/delete_member/<%= a_seat.id %>" onclick="return confirm('Remove <%= j a_seat.character_name %> from the table?')">Remove</a>
-            <% end %>
-          </li>
-        <% end %>
-      </ul>
-    </div>
+    <%= render({ :partial => "shared/party", :locals => { :seats => @seats, :viewer_is_keeper => @is_keeper, :show_remove => true } }) %>
 
     <%= render({ :partial => "shared/clue_panel", :locals => { :panel => @clue_panel, :is_keeper => @is_keeper, :campaign => @the_campaign, :limit => 6 } }) %>
 
@@ -133,7 +108,7 @@
         <form action="/modify_member/<%= @my_seat.id %>" method="post" enctype="multipart/form-data">
           <div class="row" style="margin-bottom:0.9rem">
             <%= avatar_for(@my_seat, "lg") %>
-            <div class="small faint">Your portrait appears at the table, in chat, and on your token.</div>
+            <div class="small faint">Your portrait appears at the table, in chat, and on your token.<% if !@is_keeper %> Stats and background live on your <button type="button" class="linkish" data-open-character="<%= @my_seat.id %>">character card</button>.<% end %></div>
           </div>
           <% if !@is_keeper %>
             <div>
@@ -208,3 +183,5 @@
     <% end %>
   </aside>
 </div>
+
+<%= render({ :partial => "shared/character_cards", :locals => { :seats => @seats, :viewer => @current_user, :return_to => request.path } }) %>
