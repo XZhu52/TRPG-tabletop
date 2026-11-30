@@ -20,6 +20,8 @@
 
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%# The dev toolbar gem only exists in development %>
+    <%= stylesheet_link_tag "dev_toolbar" if Rails.env.development? %>
     <%= javascript_importmap_tags %>
   </head>
 
