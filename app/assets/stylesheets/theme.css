@@ -562,3 +562,72 @@ input[type="file"]::file-selector-button {
 .editor-canvas[data-tool="select"] { cursor: default; }
 .editor-canvas[data-tool="select"] [data-index] { cursor: move; }
 .editor-canvas[data-tool="text"] { cursor: text; }
+
+/* ---------------------------------------------------------------- Character sheets */
+
+.avatar.sm { width: 34px; height: 34px; font-size: 0.85rem; }
+.avatar.xl { width: 88px; height: 88px; font-size: 2rem; border-width: 2px; border-color: var(--accent); }
+
+.chat-row { display: flex; gap: 0.6rem; align-items: flex-start; }
+.chat-main { flex: 1; min-width: 0; }
+.chat-portrait { background: none; border: 0; padding: 0; flex: none; cursor: pointer; line-height: 0; }
+.chat-portrait:hover { background: none; }
+.chat-portrait:hover .avatar { border-color: var(--accent); }
+.chat-who { display: inline-flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; min-width: 0; }
+button.chat-speaker { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--accent); cursor: pointer; }
+button.chat-speaker:hover { background: none; color: var(--accent-strong); text-decoration: underline; }
+.kind-narration button.chat-speaker { color: var(--accent-strong); }
+.chat-status { font-family: var(--mono); font-size: 0.72rem; color: var(--faint); letter-spacing: 0.02em; }
+.chat-status.wounded { color: var(--danger); }
+
+.party > li { padding: 0.3rem 0; }
+.party-entry {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  justify-content: flex-start;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text);
+  font-weight: 400;
+  padding: 0.45rem 0.5rem;
+  border-radius: var(--radius-sm);
+}
+.party-entry:hover { background: var(--panel-2); border-color: var(--border-strong); color: var(--text); }
+.party-text { display: flex; flex-direction: column; min-width: 0; }
+.party-name { font-weight: 600; }
+button.linkish { background: none; border: 0; padding: 0; font: inherit; font-weight: 400; color: var(--accent); cursor: pointer; }
+button.linkish:hover { background: none; text-decoration: underline; color: var(--accent-strong); }
+
+dialog.character-card {
+  width: min(560px, calc(100vw - 2rem));
+  max-height: calc(100vh - 3rem);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  overflow: visible;
+}
+dialog.character-card::backdrop { background: rgba(8, 6, 4, 0.72); backdrop-filter: blur(2px); }
+dialog.character-card > .card { position: relative; max-height: calc(100vh - 3rem); overflow-y: auto; }
+.dialog-close {
+  position: absolute; top: 0.6rem; right: 0.6rem;
+  width: 2rem; height: 2rem; padding: 0; border-radius: 50%;
+  background: transparent; color: var(--muted); border: 1px solid var(--border-strong); font-size: 1.1rem;
+}
+.dialog-close:hover { background: var(--panel-2); color: var(--text); border-color: var(--muted); }
+.character-head { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; padding-right: 2rem; }
+.vitals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin-bottom: 0.75rem; }
+.vital { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.45rem 0.5rem; text-align: center; }
+.vital-label { display: block; font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); }
+.vital-value { font-family: var(--serif); font-size: 1.5rem; font-weight: 700; }
+.vital-value small { font-size: 0.85rem; color: var(--muted); font-weight: 400; }
+.vital.wounded .vital-value { color: var(--danger); }
+.characteristics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.35rem 0.75rem; margin-bottom: 1rem; }
+.stat { display: flex; justify-content: space-between; border-bottom: 1px dotted var(--border-strong); padding: 0.15rem 0; font-size: 0.88rem; }
+.stat span { color: var(--muted); letter-spacing: 0.06em; }
+.sheet-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 0.6rem; }
+.sheet-grid .field { margin-bottom: 0.5rem; }
+@media (max-width: 520px) { .vitals, .characteristics, .sheet-grid { grid-template-columns: repeat(2, 1fr); } }

@@ -2,6 +2,7 @@
 
 pin "application"
 pin "live_refresh"
+pin "character_cards"
 pin "ai_settings_store"
 pin "@hotwired/turbo-rails", to: "turbo.min.js"
 pin "@hotwired/stimulus", to: "stimulus.min.js"

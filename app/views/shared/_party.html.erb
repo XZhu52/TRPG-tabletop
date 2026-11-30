@@ -1,0 +1,32 @@
+<%# locals: (seats:, viewer_is_keeper:, show_remove: false) %>
+<div class="card">
+  <header class="row">
+    <h2 style="margin:0">At the table</h2>
+    <span class="spacer"></span>
+    <span class="small faint">Click a name for details</span>
+  </header>
+
+  <ul class="list party">
+    <% seats.each do |a_seat| %>
+      <li>
+        <button type="button" class="party-entry" data-open-character="<%= a_seat.id %>">
+          <%= avatar_for(a_seat) %>
+          <span class="party-text">
+            <span class="party-name"><%= a_seat.display_name %></span>
+            <% if a_seat.keeper? %>
+              <span class="small faint">Keeper</span>
+            <% else %>
+              <span class="small faint"><%= [a_seat.occupation.presence, "played by #{a_seat.user.display_name}"].compact.join(" · ") %></span>
+              <% if a_seat.status_line.present? %>
+                <span class="chat-status<%= " wounded" if a_seat.wounded? %>"><%= a_seat.status_line %></span>
+              <% end %>
+            <% end %>
+          </span>
+        </button>
+        <% if show_remove && viewer_is_keeper && !a_seat.keeper? %>
+          <a class="small faint" href="/delete_member/<%= a_seat.id %>" onclick="return confirm('Remove <%= j a_seat.character_name %> from the table?')">Remove</a>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</div>

@@ -63,7 +63,8 @@ let pending = false
 
 function isEditing() {
   const active = document.activeElement
-  return active && active.closest("#live-main") && ["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName)
+  const typing = active && active.closest("#live-main") && ["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName)
+  return typing || document.querySelector("#live-main dialog[open]") !== null
 }
 
 function scheduleRefresh() {
@@ -71,10 +72,14 @@ function scheduleRefresh() {
     // Don't wipe out what someone is typing; refresh once they leave the field
     if (!pending) {
       pending = true
-      document.addEventListener("focusout", () => {
+      const retry = () => {
+        document.removeEventListener("focusout", retry)
+        document.removeEventListener("close", retry, true)
         pending = false
         setTimeout(scheduleRefresh, 50)
-      }, { once: true })
+      }
+      document.addEventListener("focusout", retry)
+      document.addEventListener("close", retry, true)
     }
     return
   }

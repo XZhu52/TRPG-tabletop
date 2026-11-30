@@ -23,7 +23,7 @@ class MessagesController < ApplicationController
 
     if DiceRoller.command?(body)
       begin
-        result = DiceRoller.new.roll(body)
+        result = DiceRoller.new(stats: my_seat.keeper? ? {} : my_seat.stat_values).roll(body)
       rescue DiceRoller::Error => error
         respond_with_error(error.message, return_path(the_campaign))
         return
@@ -58,6 +58,12 @@ class MessagesController < ApplicationController
     end
 
     Message.broadcast_to_table(the_message)
+
+    # A Sanity check against the character sheet lowers the sheet's SAN
+    if result&.san_from_sheet && result.new_san != my_seat.san
+      my_seat.update({ :san => result.new_san })
+      broadcast_table_change(the_campaign)
+    end
 
     if wants_json?
       render({ :json => { :ok => true, :id => the_message.id }, :status => :created })

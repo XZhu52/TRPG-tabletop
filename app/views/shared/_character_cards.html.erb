@@ -1,0 +1,79 @@
+<%# locals: (seats:, viewer:, return_to:) %>
+<%# One <dialog> per seat; anything with data-open-character="<member id>" opens it. %>
+<% seats.each do |seat| %>
+  <dialog class="character-card" id="character_<%= seat.id %>" aria-label="<%= seat.display_name %>">
+    <div class="card">
+      <button type="button" class="dialog-close" data-close-dialog aria-label="Close">×</button>
+
+      <div class="character-head">
+        <%= avatar_for(seat, "xl") %>
+        <div>
+          <div class="eyebrow"><%= seat.keeper? ? "Keeper" : "Investigator" %></div>
+          <h2 style="margin:0"><%= seat.display_name %></h2>
+          <div class="muted small">
+            <% if seat.keeper? %>
+              Runs this campaign
+            <% else %>
+              <%= [seat.occupation.presence, (seat.age ? "age #{seat.age}" : nil)].compact.join(" · ").presence || "No occupation yet" %>
+              · played by <%= seat.user.display_name %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <% if !seat.keeper? %>
+        <div class="vitals">
+          <div class="vital"><span class="vital-label">SAN</span><span class="vital-value"><%= seat.san || "–" %></span></div>
+          <div class="vital<%= " wounded" if seat.wounded? %>"><span class="vital-label">HP</span><span class="vital-value"><%= seat.hp || "–" %><small>/<%= seat.hp_max || "–" %></small></span></div>
+          <div class="vital"><span class="vital-label">MP</span><span class="vital-value"><%= seat.mp || "–" %></span></div>
+          <div class="vital"><span class="vital-label">Luck</span><span class="vital-value"><%= seat.luck || "–" %></span></div>
+        </div>
+
+        <div class="characteristics">
+          <% Member::CHARACTERISTICS.each do |key, label| %>
+            <div class="stat"><span><%= label %></span><strong><%= seat.public_send(key) || "–" %></strong></div>
+          <% end %>
+        </div>
+
+        <% if seat.bio.present? %>
+          <p class="handout"><%= seat.bio %></p>
+        <% else %>
+          <p class="small faint">No background written yet.</p>
+        <% end %>
+
+        <% if seat.editable_by?(viewer) %>
+          <details class="disclosure">
+            <summary><%= seat.user_id == viewer.id ? "Edit your character" : "Edit as Keeper" %></summary>
+            <form action="/modify_member/<%= seat.id %>" method="post" enctype="multipart/form-data">
+              <input type="hidden" name="return_to" value="<%= return_to %>">
+              <div class="grid grid-2" style="gap:0.6rem">
+                <div class="field"><label for="cs_<%= seat.id %>_name">Name</label><input type="text" id="cs_<%= seat.id %>_name" name="character_name_param" value="<%= seat.character_name %>" required></div>
+                <div class="field"><label for="cs_<%= seat.id %>_occ">Occupation</label><input type="text" id="cs_<%= seat.id %>_occ" name="occupation_param" value="<%= seat.occupation %>" placeholder="Antiquarian"></div>
+              </div>
+              <div class="sheet-grid">
+                <div class="field"><label for="cs_<%= seat.id %>_san">SAN</label><input type="number" id="cs_<%= seat.id %>_san" name="san_param" value="<%= seat.san %>" min="0" max="99"></div>
+                <div class="field"><label for="cs_<%= seat.id %>_hp">HP</label><input type="number" id="cs_<%= seat.id %>_hp" name="hp_param" value="<%= seat.hp %>" min="0" max="99"></div>
+                <div class="field"><label for="cs_<%= seat.id %>_hpmax">Max HP</label><input type="number" id="cs_<%= seat.id %>_hpmax" name="hp_max_param" value="<%= seat.hp_max %>" min="1" max="99"></div>
+                <div class="field"><label for="cs_<%= seat.id %>_mp">MP</label><input type="number" id="cs_<%= seat.id %>_mp" name="mp_param" value="<%= seat.mp %>" min="0" max="99"></div>
+                <div class="field"><label for="cs_<%= seat.id %>_luck">Luck</label><input type="number" id="cs_<%= seat.id %>_luck" name="luck_param" value="<%= seat.luck %>" min="0" max="99"></div>
+                <div class="field"><label for="cs_<%= seat.id %>_age">Age</label><input type="number" id="cs_<%= seat.id %>_age" name="age_param" value="<%= seat.age %>" min="1" max="150"></div>
+                <% Member::CHARACTERISTICS.each do |key, label| %>
+                  <div class="field"><label for="cs_<%= seat.id %>_<%= key %>"><%= label %></label><input type="number" id="cs_<%= seat.id %>_<%= key %>" name="<%= key %>_param" value="<%= seat.public_send(key) %>" min="1" max="200"></div>
+                <% end %>
+              </div>
+              <p class="hint">Leave HP, MP, or SAN blank and they're worked out from CON, SIZ, and POW.</p>
+              <div class="field"><label for="cs_<%= seat.id %>_bio">Background</label><textarea id="cs_<%= seat.id %>_bio" name="bio_param" rows="4" maxlength="4000" placeholder="Who are they? What do they want? What do they fear?"><%= seat.bio %></textarea></div>
+              <% if seat.user_id == viewer.id %>
+                <div class="field">
+                  <label for="cs_<%= seat.id %>_avatar">Portrait</label>
+                  <input type="file" id="cs_<%= seat.id %>_avatar" name="avatar_param" accept="image/png,image/jpeg,image/gif,image/webp">
+                </div>
+              <% end %>
+              <button type="submit">Save character</button>
+            </form>
+          </details>
+        <% end %>
+      <% end %>
+    </div>
+  </dialog>
+<% end %>

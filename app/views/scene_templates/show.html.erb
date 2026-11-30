@@ -206,6 +206,8 @@
     <aside class="stack">
       <%= render({ :partial => "shared/chat", :locals => { :campaign => @the_campaign, :seat => @my_seat, :messages => @messages } }) %>
 
+      <%= render({ :partial => "shared/party", :locals => { :seats => @seats, :viewer_is_keeper => @is_keeper } }) %>
+
       <div class="card selected-clue">
         <div data-scene-map-target="empty">
           <div class="eyebrow">Selected clue</div>
@@ -298,3 +300,5 @@
     </aside>
   </div>
 </div>
+
+<%= render({ :partial => "shared/character_cards", :locals => { :seats => @seats, :viewer => @current_user, :return_to => request.path } }) %>

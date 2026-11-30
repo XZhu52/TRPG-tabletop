@@ -43,6 +43,7 @@ class ScenesController < ApplicationController
     @is_keeper = @my_seat.keeper?
     @scenes = @the_campaign.scenes.order({ :created_at => :asc })
 
+    @seats = @the_campaign.members.includes(:user, { :avatar_attachment => :blob }).order({ :role => :desc, :created_at => :asc })
     @investigators_at_table = @the_campaign.investigators.includes({ :avatar_attachment => :blob }).order({ :created_at => :asc })
     @tokens_by_member = @the_scene.tokens.index_by(&:member_id)
 

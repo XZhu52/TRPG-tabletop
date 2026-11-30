@@ -35,17 +35,25 @@ class MembersController < ApplicationController
     end
   end
 
-  # A player renames their own investigator
+  # Edit a seat: the player edits their own character; the Keeper can edit any investigator
+  # (for example to lower HP or SAN during play).
   def update
     the_member = Member.where({ :id => params.fetch("path_id") }).first
 
-    if the_member == nil || the_member.user_id != @current_user.id
-      deny_access("You can only edit your own seat.")
+    if the_member == nil || !the_member.editable_by?(@current_user)
+      deny_access("You can only edit your own character.")
       return
     end
 
     if !the_member.keeper?
       the_member.character_name = params.fetch("character_name_param", the_member.character_name)
+
+      Member::SHEET_FIELDS.each do |field|
+        if params.key?("#{field}_param")
+          value = params.fetch("#{field}_param").to_s.strip
+          the_member.public_send("#{field}=", value.presence)
+        end
+      end
     end
 
     if params.fetch("remove_avatar_param", "0") == "1"
@@ -54,12 +62,14 @@ class MembersController < ApplicationController
       the_member.avatar.attach(params.fetch("avatar_param"))
     end
 
+    back = safe_return_path(params.fetch("return_to", ""), "/campaigns/#{the_member.campaign_id}")
+
     if the_member.valid?
       the_member.save
       broadcast_table_change(the_member.campaign)
-      redirect_to("/campaigns/#{the_member.campaign_id}", { :notice => "Seat updated." })
+      redirect_to(back, { :notice => "#{the_member.display_name} updated." })
     else
-      redirect_to("/campaigns/#{the_member.campaign_id}", { :alert => the_member.errors.full_messages.to_sentence })
+      redirect_to(back, { :alert => the_member.errors.full_messages.to_sentence })
     end
   end
 
@@ -84,6 +94,16 @@ class MembersController < ApplicationController
       redirect_to("/campaigns", { :notice => "You left #{the_campaign.title}." })
     else
       redirect_to("/campaigns/#{the_campaign.id}", { :notice => "#{the_member.character_name} left the table." })
+    end
+  end
+
+  private
+
+  def safe_return_path(path, fallback)
+    if path.start_with?("/") && !path.start_with?("//")
+      return path
+    else
+      return fallback
     end
   end
 end

@@ -4,19 +4,25 @@
 #   .r 3d6 Damage       optional label after the expression
 #   .rc Spot Hidden 60  percentile skill check against a target value
 #   .rc 45              same, without a skill name
+#   .rc DEX             a characteristic, using the value on your character sheet
 #   .sc 1/1d6 55        Sanity check: d100 vs current SAN; loss on success / failure
+#   .sc 1/1d6           same, using (and lowering) the SAN on your character sheet
 #
 # DiceRoller.new.roll(".rc Spot Hidden 60") returns a Result, or raises DiceRoller::Error.
 class DiceRoller
   class Error < StandardError; end
 
-  Result = Struct.new(:expression, :skill_name, :target_value, :total, :breakdown, :outcome, :summary, keyword_init: true)
+  Result = Struct.new(:expression, :skill_name, :target_value, :total, :breakdown, :outcome, :summary, :new_san, :san_from_sheet, keyword_init: true)
+
+  STAT_NAMES = { "str" => "STR", "con" => "CON", "siz" => "SIZ", "dex" => "DEX", "app" => "APP", "int" => "INT", "pow" => "POW", "edu" => "EDU", "luck" => "Luck", "san" => "SAN" }
 
   MAX_DICE = 100
   MAX_SIDES = 1000
 
-  def initialize(random: Random.new)
+  # stats: values from the roller's character sheet, e.g. { "dex" => 55, "san" => 62 }
+  def initialize(random: Random.new, stats: {})
     @random = random
+    @stats = stats.to_h.transform_keys(&:to_s)
   end
 
   def self.command?(text)
@@ -41,7 +47,7 @@ class DiceRoller
   end
 
   def usage
-    return "Try .r 1d100, .rc Spot Hidden 60, or .sc 1/1d6 55."
+    return "Try .r 1d100, .rc Spot Hidden 60, .rc DEX, or .sc 1/1d6."
   end
 
   private
@@ -58,8 +64,15 @@ class DiceRoller
   # ---------------------------------------------------------------- .rc
   def skill_check(argument)
     match = argument.strip.match(/\A(?<skill>.*?)\s*(?<target>\d{1,3})\z/)
-    if match == nil
-      raise Error, "Give a target value, like .rc Spot Hidden 60."
+    stat_key = argument.strip.downcase
+
+    if match == nil && STAT_NAMES.key?(stat_key)
+      if @stats[stat_key].nil?
+        raise Error, "Your character sheet has no #{STAT_NAMES[stat_key]} yet. Fill it in, or give a number: .rc #{STAT_NAMES[stat_key]} 50."
+      end
+      match = { :skill => STAT_NAMES[stat_key], :target => @stats[stat_key].to_s }
+    elsif match == nil
+      raise Error, "Give a target value, like .rc Spot Hidden 60 (or a characteristic on your sheet, like .rc DEX)."
     end
 
     target = match[:target].to_i
@@ -77,12 +90,17 @@ class DiceRoller
 
   # ---------------------------------------------------------------- .sc
   def sanity_check(argument)
-    match = argument.strip.match(%r{\A(?<pass>[^/\s]+)/(?<fail>[^/\s]+)\s+(?<san>\d{1,2})\z})
+    match = argument.strip.match(%r{\A(?<pass>[^/\s]+)/(?<fail>[^/\s]+)(?:\s+(?<san>\d{1,2}))?\z})
     if match == nil
-      raise Error, "Write it as .sc 1/1d6 55 (loss on success / loss on failure, then current SAN)."
+      raise Error, "Write it as .sc 1/1d6 (loss on success / loss on failure), optionally followed by current SAN."
     end
 
-    san = match[:san].to_i
+    from_sheet = match[:san].nil?
+    if from_sheet && @stats["san"].nil?
+      raise Error, "Your character sheet has no SAN yet. Fill it in, or give it: .sc 1/1d6 55."
+    end
+
+    san = from_sheet ? @stats["san"].to_i : match[:san].to_i
     rolled = d100
     outcome = DiceRoller.outcome_for(rolled, [san, 1].max)
     passed = ["critical", "extreme", "hard", "regular"].include?(outcome)
@@ -101,7 +119,7 @@ class DiceRoller
       end
 
     summary = "makes a Sanity check (#{san}): #{rolled} — #{passed ? "Success" : "Failure"}, loses #{loss_text} SAN (#{san} → #{new_san})"
-    return Result.new({ :expression => "1d100", :skill_name => "Sanity", :target_value => san, :total => rolled, :breakdown => "#{rolled}; loss #{loss_breakdown} = #{loss}", :outcome => outcome, :summary => summary })
+    return Result.new({ :expression => "1d100", :skill_name => "Sanity", :target_value => san, :total => rolled, :breakdown => "#{rolled}; loss #{loss_breakdown} = #{loss}", :outcome => outcome, :summary => summary, :new_san => new_san, :san_from_sheet => from_sheet })
   end
 
   # Call of Cthulhu 7th edition success levels

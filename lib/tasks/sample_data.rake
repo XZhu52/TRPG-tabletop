@@ -56,6 +56,14 @@ task({ :sample_data => :environment }) do
   tom = lantern.members.create!({ :user => users.fetch("Dave"), :character_name => "Tom Brennan", :role => "investigator" })
   everyone = [harvey, rose, tom]
 
+  # Character sheets (7th edition characteristics; HP, MP, and SAN derive from them)
+  harvey.update!({ :occupation => "Journalist", :age => 34, :str => 45, :con => 60, :siz => 65, :dex => 55, :app => 60, :int => 75, :pow => 65, :edu => 70, :luck => 50, :san => 62,
+    :bio => "A reporter for the Arkham Advertiser who still believes every mystery has a rational answer. He came to Lantern Street for a story about the new power plant and stayed for the missing watchman." })
+  rose.update!({ :occupation => "Antiquarian", :age => 41, :str => 40, :con => 50, :siz => 55, :dex => 60, :app => 70, :int => 80, :pow => 55, :edu => 85, :luck => 45, :san => 51,
+    :bio => "Runs a cramped bookshop near the river and buys estates no one else will touch. She recognized the lamp on the work order from an 1891 catalogue and hasn't slept well since." })
+  tom.update!({ :occupation => "Electrician", :age => 27, :str => 70, :con => 75, :siz => 70, :dex => 65, :app => 45, :int => 55, :pow => 50, :edu => 50, :luck => 60, :san => 50, :hp => 11,
+    :bio => "Wired half the street lamps on Lantern Street himself. He knows the circuits can't do what people say they've been doing, which is exactly why he's scared." })
+
   hotel = lantern.scenes.create!({
     :title => "Hotel Lobby",
     :description => "The Miskatonic Arms. Brass fixtures, a sleepy desk clerk, and a guest register nobody has bothered to lock away.",
@@ -149,7 +157,8 @@ task({ :sample_data => :environment }) do
     :keeper => users.fetch("Erin"),
   })
   # Bob plays in both campaigns, with a different character in each
-  harbor.members.create!({ :user => users.fetch("Bob"), :character_name => "Edith Marsh", :role => "investigator" })
+  harbor.members.create!({ :user => users.fetch("Bob"), :character_name => "Edith Marsh", :role => "investigator", :occupation => "Nurse", :age => 29,
+    :str => 50, :con => 55, :siz => 50, :dex => 70, :app => 55, :int => 65, :pow => 60, :edu => 65, :luck => 55 })
   harbor.scenes.create!({ :title => "Lighthouse", :description => "The lamp room at the top of 112 iron steps.", :map_image => "/sample/lighthouse.svg" })
 
   puts "Created #{User.count} users, #{Campaign.count} campaigns, #{Member.count} members, #{Scene.count} scenes, #{Clue.count} clues, #{ClueReveal.count} clue reveals, #{Message.count} messages, #{Token.count} tokens."
