@@ -1,5 +1,8 @@
 class ScenesController < ApplicationController
-  before_action(:load_scene_for_keeper, { :only => [:update, :make_current, :destroy] })
+  before_action(:load_scene_for_keeper, { :only => [:update, :make_current, :destroy, :map_editor, :save_map_drawing] })
+
+  MAX_DRAWING_BYTES = 500_000
+  MAX_SHAPES = 2_000
 
   def create
     the_campaign = Campaign.where({ :id => params.fetch("campaign_id") }).first
@@ -74,6 +77,48 @@ class ScenesController < ApplicationController
       redirect_to("/scenes/#{@the_scene.id}", { :notice => "Scene updated." })
     else
       redirect_to("/scenes/#{@the_scene.id}", { :alert => @the_scene.errors.full_messages.to_sentence })
+    end
+  end
+
+  # Keeper's in-browser map editor (draws on a 1200 x 800 canvas)
+  def map_editor
+    @the_campaign = @the_scene.campaign
+    render({ :template => "scene_templates/map_editor" })
+  end
+
+  # The editor sends two things: the drawing as JSON (so it can be edited again later)
+  # and a PNG picture of it, which becomes the scene's map.
+  def save_map_drawing
+    raw = params.fetch("drawing_json", "").to_s
+
+    if raw.bytesize > MAX_DRAWING_BYTES
+      render({ :json => { :ok => false, :error => "That drawing is too large to save." }, :status => :unprocessable_entity })
+      return
+    end
+
+    drawing = JSON.parse(raw) rescue nil
+
+    if !drawing.is_a?(Hash) || !drawing["shapes"].is_a?(Array) || drawing["shapes"].size > MAX_SHAPES
+      render({ :json => { :ok => false, :error => "The drawing couldn't be read. Try saving again." }, :status => :unprocessable_entity })
+      return
+    end
+
+    picture = params[:map_png]
+
+    if picture.blank? || picture.content_type != "image/png"
+      render({ :json => { :ok => false, :error => "The map picture is missing." }, :status => :unprocessable_entity })
+      return
+    end
+
+    @the_scene.map_drawing = drawing
+    @the_scene.map_upload.attach({ :io => picture.tempfile, :filename => "scene-#{@the_scene.id}-map.png", :content_type => "image/png" })
+
+    if @the_scene.valid?
+      @the_scene.save
+      broadcast_table_change(@the_scene.campaign)
+      render({ :json => { :ok => true, :redirect_to => "/scenes/#{@the_scene.id}" } })
+    else
+      render({ :json => { :ok => false, :error => @the_scene.errors.full_messages.to_sentence }, :status => :unprocessable_entity })
     end
   end
 

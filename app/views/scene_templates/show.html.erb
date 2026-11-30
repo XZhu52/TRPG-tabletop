@@ -18,6 +18,9 @@
   </div>
 
   <div class="row">
+    <% if @is_keeper %>
+      <a class="btn btn-secondary" href="/scenes/<%= @the_scene.id %>/map_editor">Map editor</a>
+    <% end %>
     <% if @is_keeper && @the_campaign.current_scene_id != @the_scene.id %>
       <form class="inline-form" action="/scenes/<%= @the_scene.id %>/make_current" method="post">
         <button type="submit">Move the table here</button>
@@ -49,7 +52,7 @@
           <% if map_src %>
             <img src="<%= map_src %>" alt="Map of <%= @the_scene.title %>" draggable="false">
           <% else %>
-            <div class="map-placeholder"><span><%= @is_keeper ? "No map image yet. You can still click to place clues, or upload a map in Edit scene." : "No map for this scene." %></span></div>
+            <div class="map-placeholder"><span><%= @is_keeper ? "No map image yet. Draw one in the map editor, upload one in Edit scene, or just click to place clues." : "No map for this scene." %></span></div>
           <% end %>
 
           <% @clues.each_with_index do |a_clue, index| %>
@@ -171,8 +174,12 @@
                 <label for="scene_description">Description</label>
                 <textarea id="scene_description" name="description_param" rows="3"><%= @the_scene.description %></textarea>
               </div>
+              <div class="field">
+                <a class="btn btn-secondary btn-sm" href="/scenes/<%= @the_scene.id %>/map_editor"><%= @the_scene.map_drawing.present? ? "Edit the drawn map" : "Draw a map in the editor" %></a>
+                <p class="hint">Rooms, doors, paths, and labels on a grid. Saving replaces the current map image.</p>
+              </div>
               <div>
-                <label for="scene_map_upload">Upload a map</label>
+                <label for="scene_map_upload">…or upload a map</label>
                 <input type="file" id="scene_map_upload" name="map_upload_param" accept="image/png,image/jpeg,image/gif,image/webp">
                 <% if @the_scene.map_upload.attached? %>
                   <div class="check" style="margin-top:0.4rem">

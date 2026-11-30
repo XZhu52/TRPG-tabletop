@@ -1,0 +1,115 @@
+<% content_for(:title, "Map editor · #{@the_scene.title}") %>
+
+<div class="breadcrumb"><a href="/campaigns">My campaigns</a> / <a href="/campaigns/<%= @the_campaign.id %>"><%= @the_campaign.title %></a> / <a href="/scenes/<%= @the_scene.id %>"><%= @the_scene.title %></a> / Map editor</div>
+
+<div class="map-editor"
+  data-controller="map-editor"
+  data-map-editor-drawing-value="<%= (@the_scene.map_drawing || {}).to_json %>"
+  data-map-editor-pins-value="<%= @the_scene.clues.map { |c| [c.x_percent.to_f, c.y_percent.to_f] }.to_json %>"
+  data-map-editor-save-url-value="/scenes/<%= @the_scene.id %>/map_drawing">
+
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Map editor</div>
+      <h1><%= @the_scene.title %></h1>
+    </div>
+    <div class="row">
+      <a class="btn btn-secondary" href="/scenes/<%= @the_scene.id %>">Cancel</a>
+      <button type="button" data-map-editor-target="saveButton" data-action="map-editor#save">Save as scene map</button>
+    </div>
+  </div>
+
+  <% if @the_scene.map_upload.attached? && @the_scene.map_drawing.blank? %>
+    <div class="flash alert" style="margin-bottom:1rem">This scene already has an uploaded map. Saving here replaces it with your drawing.</div>
+  <% end %>
+
+  <div class="editor-layout">
+    <aside class="card editor-panel">
+      <div class="eyebrow">Tool</div>
+      <div class="tool-grid">
+        <% [["select", "↖", "Select & move (V)"], ["rect", "▭", "Rectangle (R)"], ["ellipse", "◯", "Circle / ellipse (O)"], ["line", "╱", "Straight line (L)"], ["pen", "〰", "Curve / freehand (P)"], ["text", "T", "Text label (T)"]].each do |tool, icon, label| %>
+          <button type="button" class="tool-button" title="<%= label %>" data-map-editor-target="tool" data-tool="<%= tool %>" data-action="map-editor#pickTool">
+            <span class="tool-icon"><%= icon %></span><span class="tool-label"><%= label.sub(/ \(.\)\z/, "") %></span>
+          </button>
+        <% end %>
+      </div>
+
+      <div class="eyebrow" style="margin-top:1rem">Line</div>
+      <div class="field">
+        <label for="editor_stroke">Color</label>
+        <input type="color" id="editor_stroke" value="#c9a464" data-map-editor-target="stroke" data-action="input->map-editor#styleChanged">
+      </div>
+      <div class="field">
+        <label for="editor_width">Thickness <span class="faint" data-map-editor-target="widthLabel">4</span> px</label>
+        <input type="range" id="editor_width" min="1" max="24" value="4" data-map-editor-target="width" data-action="input->map-editor#styleChanged">
+      </div>
+      <div class="field">
+        <label for="editor_dash">Style</label>
+        <select id="editor_dash" data-map-editor-target="dash" data-action="change->map-editor#styleChanged">
+          <option value="solid">Solid ───</option>
+          <option value="dashed">Dashed – – –</option>
+          <option value="dotted">Dotted · · ·</option>
+        </select>
+      </div>
+
+      <div class="eyebrow" style="margin-top:1rem">Fill</div>
+      <div class="row" style="margin-bottom:0.9rem">
+        <input type="color" value="#2c241b" data-map-editor-target="fill" data-action="input->map-editor#styleChanged" aria-label="Fill color" style="width:3rem">
+        <div class="check" style="margin:0">
+          <input type="checkbox" id="editor_nofill" data-map-editor-target="noFill" data-action="change->map-editor#styleChanged">
+          <label for="editor_nofill">No fill</label>
+        </div>
+      </div>
+      <div class="field">
+        <label for="editor_font">Text size</label>
+        <input type="range" id="editor_font" min="12" max="72" value="26" data-map-editor-target="fontSize" data-action="input->map-editor#styleChanged">
+      </div>
+
+      <div class="eyebrow" style="margin-top:1rem">Grid & background</div>
+      <div class="check">
+        <input type="checkbox" id="editor_grid" checked data-map-editor-target="showGrid" data-action="change->map-editor#settingsChanged">
+        <label for="editor_grid">Show grid</label>
+      </div>
+      <div class="check">
+        <input type="checkbox" id="editor_snap" checked data-map-editor-target="snap">
+        <label for="editor_snap">Snap to grid</label>
+      </div>
+      <div class="row" style="margin:0.4rem 0 0.9rem">
+        <select data-map-editor-target="gridSize" data-action="change->map-editor#settingsChanged" aria-label="Grid size" style="width:auto">
+          <option value="20">20 px squares</option>
+          <option value="40" selected>40 px squares</option>
+          <option value="60">60 px squares</option>
+          <option value="80">80 px squares</option>
+        </select>
+        <input type="color" value="#1f1a15" title="Background color" aria-label="Background color" data-map-editor-target="background" data-action="input->map-editor#settingsChanged" style="width:3rem">
+      </div>
+
+      <div class="eyebrow">Edit</div>
+      <div class="row">
+        <button type="button" class="btn-sm btn-secondary" data-action="map-editor#undo" title="Undo (Ctrl/Cmd+Z)">Undo</button>
+        <button type="button" class="btn-sm btn-secondary" data-action="map-editor#redo" title="Redo (Ctrl/Cmd+Shift+Z)">Redo</button>
+        <button type="button" class="btn-sm btn-secondary" data-action="map-editor#deleteSelected" title="Delete selected (Delete)">Delete</button>
+        <button type="button" class="btn-sm btn-danger" data-action="map-editor#clearAll">Clear all</button>
+      </div>
+      <p class="small" data-map-editor-target="status" style="margin:0.9rem 0 0" hidden></p>
+    </aside>
+
+    <section class="card editor-canvas-card">
+      <svg class="editor-canvas" viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg" data-map-editor-target="svg">
+        <defs>
+          <pattern id="editor-grid" width="40" height="40" patternUnits="userSpaceOnUse" data-map-editor-target="gridPattern">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#3a3026" stroke-width="1" data-map-editor-target="gridPath"/>
+          </pattern>
+        </defs>
+        <rect width="1200" height="800" fill="#1f1a15" data-map-editor-target="backgroundRect"/>
+        <rect width="1200" height="800" fill="url(#editor-grid)" data-map-editor-target="gridRect"/>
+        <g data-map-editor-target="shapes"></g>
+        <g data-map-editor-target="overlay" data-editor-only="true"></g>
+      </svg>
+      <p class="small faint" style="margin:0.6rem 0.25rem 0">
+        Drag to draw. With Select, click a shape to change its color or style, drag to move it, Delete to remove.
+        Faint numbered dots are this scene's clues, so you can draw rooms around them; they aren't part of the saved map.
+      </p>
+    </section>
+  </div>
+</div>
