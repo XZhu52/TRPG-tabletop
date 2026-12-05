@@ -62,7 +62,8 @@ class MessagesController < ApplicationController
     # A Sanity check against the character sheet lowers the sheet's SAN
     if result&.san_from_sheet && result.new_san != my_seat.san
       my_seat.update({ :san => result.new_san })
-      broadcast_table_change(the_campaign)
+      # The roller's own page didn't reload, so it needs the refresh too
+      broadcast_table_change(the_campaign, skip_actor: false)
     end
 
     if wants_json?

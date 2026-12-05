@@ -61,9 +61,11 @@ StreamActions.token_move = function () {
 
 let pending = false
 
+// The chat box is a single line we can carry across a refresh, so it never blocks one.
+// Other forms (a half-written clue, a character sheet) wait until you leave them.
 function isEditing() {
   const active = document.activeElement
-  const typing = active && active.closest("#live-main") && ["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName)
+  const typing = active && active.closest("#live-main") && !active.closest(".chat-form") && ["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName)
   return typing || document.querySelector("#live-main dialog[open]") !== null
 }
 
@@ -105,7 +107,24 @@ async function refreshMain() {
   // Keep the same <details> sections open
   const openSummaries = [...main.querySelectorAll("details[open] > summary")].map((s) => s.textContent.trim())
 
+  // Keep whatever is being typed in the chat box, and the cursor in it
+  const chat = main.querySelector(".chat-form input[name=body_param]")
+  const chatState = chat ? { value: chat.value, focused: document.activeElement === chat, start: chat.selectionStart, end: chat.selectionEnd } : null
+  const chatScroll = main.querySelector("[data-chat-target=scroll]")
+  const nearBottom = chatScroll ? chatScroll.scrollHeight - chatScroll.scrollTop - chatScroll.clientHeight < 40 : true
+
   main.innerHTML = nextMain.innerHTML
+
+  const newChat = main.querySelector(".chat-form input[name=body_param]")
+  if (newChat && chatState) {
+    newChat.value = chatState.value
+    if (chatState.focused) {
+      newChat.focus({ preventScroll: true })
+      newChat.setSelectionRange(chatState.start, chatState.end)
+    }
+  }
+  const newScroll = main.querySelector("[data-chat-target=scroll]")
+  if (newScroll && !nearBottom && chatScroll) newScroll.scrollTop = chatScroll.scrollTop
 
   main.querySelectorAll("details > summary").forEach((summary) => {
     if (openSummaries.includes(summary.textContent.trim())) summary.parentElement.open = true
