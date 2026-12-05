@@ -33,13 +33,14 @@ class ApplicationController < ActionController::Base
 
   # Tell every open page of this campaign that something changed.
   # Pages re-fetch themselves, so each person still sees only what they're allowed to see.
-  # The person who made the change is skipped; they already get a redirect.
-  def broadcast_table_change(campaign)
+  # The person who made the change is skipped when they already get a redirect;
+  # pass skip_actor: false for changes made without a page load (like a chat roll).
+  def broadcast_table_change(campaign, skip_actor: true)
     Turbo::StreamsChannel.broadcast_action_to(
       "campaign_#{campaign.id}",
       :action => "live_refresh",
       :target => "live-main",
-      :attributes => { "data-actor-id" => @current_user&.id.to_s, "data-current-scene-id" => campaign.current_scene_id.to_s }
+      :attributes => { "data-actor-id" => (skip_actor ? @current_user&.id.to_s : ""), "data-current-scene-id" => campaign.current_scene_id.to_s }
     )
   end
 

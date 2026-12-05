@@ -7,6 +7,11 @@ task({ :sample_data => :environment }) do
   puts "Deleting existing data..."
 
   # Delete in reverse dependency order so no row points at a deleted row
+  # Uploads first: delete_all skips callbacks, and ids restart at 1 below, so leftover
+  # attachments would otherwise reappear on new records that reuse an old id
+  ActiveStorage::Attachment.delete_all
+  ActiveStorage::Blob.find_each(&:purge)
+
   Token.delete_all
   DiceRoll.delete_all
   Message.delete_all
