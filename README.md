@@ -2,6 +2,10 @@
 
 Live site: https://mythos-table.onrender.com
 
+**Demo login:** `alice@example.com` / `password` (the Keeper of the sample campaign).
+To see the player's side, sign in as `dave@example.com` / `password` in a second browser.
+The free server sleeps when idle, so the first page can take about a minute to load.
+
 An online tabletop for Call of Cthulhu–style investigations. The Keeper builds scenes on clickable maps and reveals clues to exactly the investigators who find them; players explore the same live map, chat, roll dice, and keep a log of everything they've found.
 
 ## Features
