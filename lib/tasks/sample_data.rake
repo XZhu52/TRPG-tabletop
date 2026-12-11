@@ -33,7 +33,7 @@ task({ :sample_data => :environment }) do
   end
 
   # ---------------------------------------------------------------- Users
-  # Everyone's password is "password"
+  # Everyone's password is "appdev"
   users = {}
 
   [
@@ -43,7 +43,7 @@ task({ :sample_data => :environment }) do
     ["dave@example.com", "Dave"],
     ["erin@example.com", "Erin"],
   ].each do |email, display_name|
-    users[display_name] = User.create!({ :email => email, :display_name => display_name, :password => "password", :password_confirmation => "password" })
+    users[display_name] = User.create!({ :email => email, :display_name => display_name, :password => "appdev", :password_confirmation => "appdev" })
   end
 
   # ---------------------------------------------------------------- Campaign 1: in play
@@ -167,7 +167,7 @@ task({ :sample_data => :environment }) do
   harbor.scenes.create!({ :title => "Lighthouse", :description => "The lamp room at the top of 112 iron steps.", :map_image => "/sample/lighthouse.svg" })
 
   puts "Created #{User.count} users, #{Campaign.count} campaigns, #{Member.count} members, #{Scene.count} scenes, #{Clue.count} clues, #{ClueReveal.count} clue reveals, #{Message.count} messages, #{Token.count} tokens."
-  puts "Sign in as alice@example.com (Keeper) or bob@example.com (player); password: password"
+  puts "Sign in as alice@example.com (Keeper) or bob@example.com (player); password: appdev"
 end
 
 namespace :demo do
